@@ -1,0 +1,2 @@
+# QuadRegulation
+Config for Quadcast
