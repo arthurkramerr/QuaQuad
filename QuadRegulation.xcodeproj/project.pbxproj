@@ -1,0 +1,329 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA1000010000000000000001 /* QuadRegulationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000010000000000000001 /* QuadRegulationApp.swift */; };
+		AA1000020000000000000001 /* QuadCastModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000020000000000000001 /* QuadCastModels.swift */; };
+		AA1000030000000000000001 /* RealtekV7Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000030000000000000001 /* RealtekV7Protocol.swift */; };
+		AA1000040000000000000001 /* QuadCastHIDManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000040000000000000001 /* QuadCastHIDManager.swift */; };
+		AA1000050000000000000001 /* CoreAudioMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000050000000000000001 /* CoreAudioMonitor.swift */; };
+		AA1000060000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000060000000000000001 /* ContentView.swift */; };
+		AA1000070000000000000001 /* AudioControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000070000000000000001 /* AudioControlView.swift */; };
+		AA1000080000000000000001 /* DeviceInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000080000000000000001 /* DeviceInfoView.swift */; };
+		AA1000090000000000000001 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000090000000000000001 /* MenuBarView.swift */; };
+		AA1000120000000000000001 /* UniversalProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000120000000000000001 /* UniversalProtocol.swift */; };
+		AA1000130000000000000001 /* QuadCastLightingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000130000000000000001 /* QuadCastLightingController.swift */; };
+		AA1000140000000000000001 /* PolarPatternVisualHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000140000000000000001 /* PolarPatternVisualHub.swift */; };
+		AA1000150000000000000001 /* LightingControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000150000000000000001 /* LightingControlView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		BB0000010000000000000001 /* QuadRegulation.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuadRegulation.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB1000010000000000000001 /* QuadRegulationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadRegulationApp.swift; sourceTree = "<group>"; };
+		BB1000020000000000000001 /* QuadCastModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastModels.swift; sourceTree = "<group>"; };
+		BB1000030000000000000001 /* RealtekV7Protocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtekV7Protocol.swift; sourceTree = "<group>"; };
+		BB1000040000000000000001 /* QuadCastHIDManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastHIDManager.swift; sourceTree = "<group>"; };
+		BB1000050000000000000001 /* CoreAudioMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAudioMonitor.swift; sourceTree = "<group>"; };
+		BB1000060000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		BB1000070000000000000001 /* AudioControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioControlView.swift; sourceTree = "<group>"; };
+		BB1000080000000000000001 /* DeviceInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInfoView.swift; sourceTree = "<group>"; };
+		BB1000090000000000000001 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		BB1000100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BB1000110000000000000001 /* QuadRegulation.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuadRegulation.entitlements; sourceTree = "<group>"; };
+		BB1000120000000000000001 /* UniversalProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniversalProtocol.swift; sourceTree = "<group>"; };
+		BB1000130000000000000001 /* QuadCastLightingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastLightingController.swift; sourceTree = "<group>"; };
+		BB1000140000000000000001 /* PolarPatternVisualHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolarPatternVisualHub.swift; sourceTree = "<group>"; };
+		BB1000150000000000000001 /* LightingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingControlView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CC0000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DD0000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				DD0000020000000000000001 /* QuadRegulation */,
+				DD0000030000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DD0000020000000000000001 /* QuadRegulation */ = {
+			isa = PBXGroup;
+			children = (
+				BB1000010000000000000001 /* QuadRegulationApp.swift */,
+				BB1000100000000000000001 /* Info.plist */,
+				BB1000110000000000000001 /* QuadRegulation.entitlements */,
+				DD0000100000000000000001 /* Models */,
+				DD0000110000000000000001 /* Protocol */,
+				DD0000120000000000000001 /* USB */,
+				DD0000130000000000000001 /* Audio */,
+				DD0000140000000000000001 /* Views */,
+			);
+			path = QuadRegulation;
+			sourceTree = "<group>";
+		};
+		DD0000030000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000010000000000000001 /* QuadRegulation.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DD0000100000000000000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				BB1000020000000000000001 /* QuadCastModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		DD0000110000000000000001 /* Protocol */ = {
+			isa = PBXGroup;
+			children = (
+				BB1000030000000000000001 /* RealtekV7Protocol.swift */,
+				BB1000120000000000000001 /* UniversalProtocol.swift */,
+			);
+			path = Protocol;
+			sourceTree = "<group>";
+		};
+		DD0000120000000000000001 /* USB */ = {
+			isa = PBXGroup;
+			children = (
+				BB1000040000000000000001 /* QuadCastHIDManager.swift */,
+				BB1000130000000000000001 /* QuadCastLightingController.swift */,
+			);
+			path = USB;
+			sourceTree = "<group>";
+		};
+		DD0000130000000000000001 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				BB1000050000000000000001 /* CoreAudioMonitor.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		DD0000140000000000000001 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				BB1000060000000000000001 /* ContentView.swift */,
+				BB1000070000000000000001 /* AudioControlView.swift */,
+				BB1000140000000000000001 /* PolarPatternVisualHub.swift */,
+				BB1000150000000000000001 /* LightingControlView.swift */,
+				BB1000080000000000000001 /* DeviceInfoView.swift */,
+				BB1000090000000000000001 /* MenuBarView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		EE0000010000000000000001 /* QuadRegulation */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF0000020000000000000001 /* Build configuration list for PBXNativeTarget "QuadRegulation" */;
+			buildPhases = (
+				EE0000020000000000000001 /* Sources */,
+				CC0000010000000000000001 /* Frameworks */,
+				EE0000030000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuadRegulation;
+			productName = QuadRegulation;
+			productReference = BB0000010000000000000001 /* QuadRegulation.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EE0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					EE0000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = FF0000010000000000000001 /* Build configuration list for PBXProject "QuadRegulation" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = pt_BR;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				pt_BR,
+				Base,
+			);
+			mainGroup = DD0000010000000000000001;
+			productRefGroup = DD0000030000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EE0000010000000000000001 /* QuadRegulation */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EE0000030000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EE0000020000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA1000010000000000000001 /* QuadRegulationApp.swift in Sources */,
+				AA1000020000000000000001 /* QuadCastModels.swift in Sources */,
+				AA1000030000000000000001 /* RealtekV7Protocol.swift in Sources */,
+				AA1000040000000000000001 /* QuadCastHIDManager.swift in Sources */,
+				AA1000050000000000000001 /* CoreAudioMonitor.swift in Sources */,
+				AA1000060000000000000001 /* ContentView.swift in Sources */,
+				AA1000070000000000000001 /* AudioControlView.swift in Sources */,
+				AA1000080000000000000001 /* DeviceInfoView.swift in Sources */,
+				AA1000090000000000000001 /* MenuBarView.swift in Sources */,
+				AA1000120000000000000001 /* UniversalProtocol.swift in Sources */,
+				AA1000130000000000000001 /* QuadCastLightingController.swift in Sources */,
+				AA1000140000000000000001 /* PolarPatternVisualHub.swift in Sources */,
+				AA1000150000000000000001 /* LightingControlView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FF1000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FF1000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FF2000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = QuadRegulation/QuadRegulation.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = QuadRegulation/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arthurkramer.QuadRegulation;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		FF2000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = QuadRegulation/QuadRegulation.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = QuadRegulation/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arthurkramer.QuadRegulation;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FF0000010000000000000001 /* Build configuration list for PBXProject "QuadRegulation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF1000010000000000000001 /* Debug */,
+				FF1000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF0000020000000000000001 /* Build configuration list for PBXNativeTarget "QuadRegulation" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF2000010000000000000001 /* Debug */,
+				FF2000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = EE0000000000000000000001 /* Project object */;
+}
