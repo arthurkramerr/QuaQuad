@@ -1,28 +1,34 @@
 import Foundation
 import IOKit
 import IOKit.hid
+import IOUSBHost
 import Observation
 
+/// Gerenciador unificado para toda a linha HyperX QuadCast:
+/// - 2ª Geração (QuadCast 2 & QuadCast 2 S): protocolo RealtekV7 HID (Report ID 0x77)
+/// - 1ª Geração (QuadCast 1 & QuadCast S): detecção USB + controle de Ganho/Mute via CoreAudio UAC
 @MainActor
 @Observable
 final class QuadCastHIDManager {
-    // Supported HP / HyperX QuadCast 2 & 2 S Audio DSP PIDs (RealtekV7 HID)
-    static let vendorID: Int = 0x03F0
-    static let supportedAudioPIDs: [Int] = [0x07B4, 0x0D84, 0x0FB4]
+    static let vendorID: Int = QuadCastHardwareRegistry.hpVID
+    static let supportedAudioPIDs: [Int] = (
+        QuadCastHardwareRegistry.quadCast2AudioIDs + QuadCastHardwareRegistry.quadCast2SAudioIDs
+    ).map(\.pid)
 
     // Connection & Device metadata
     private(set) var isConnected: Bool = false
     private(set) var isSyncing: Bool = false
+    private(set) var isUsingCoreAudioFallback: Bool = false
     private(set) var deviceInfo = QuadCastDeviceInfo()
     private(set) var lastError: String? = nil
 
-    // Live hardware state (verified on 0x07B4)
+    // Live hardware state
     var polarPattern: PolarPattern = .cardioid
     var isMuted: Bool = false
     var highPassFilterEnabled: Bool = false
     var micGain: Int = 100
 
-    // Optional QuadCast 2 S / extended RealtekV7 features (enabled dynamically if hardware responds)
+    // Optional QuadCast 2 S / extended RealtekV7 features
     private(set) var supportsHeadphoneVolume: Bool = false
     private(set) var supportsMonitoring: Bool = false
     var headphoneVolume: Int = 50
@@ -32,6 +38,9 @@ final class QuadCastHIDManager {
     // Diagnostic log
     private(set) var logs: [HIDLogEntry] = []
 
+    // Reference to CoreAudioMonitor for 1st-gen UAC gain/mute control
+    weak var coreAudio: CoreAudioMonitor?
+
     // IOKit internals
     private var manager: IOHIDManager?
     private var activeDevice: IOHIDDevice?
@@ -39,6 +48,7 @@ final class QuadCastHIDManager {
     private var gainDebounceTask: Task<Void, Never>?
     private var headphoneDebounceTask: Task<Void, Never>?
     private var balanceDebounceTask: Task<Void, Never>?
+    private var gen1PollTask: Task<Void, Never>?
 
     init() {
         startMonitoring()
@@ -79,15 +89,19 @@ final class QuadCastHIDManager {
         manager = mgr
 
         if openResult == kIOReturnSuccess {
-            appendLog(.info, "IOHIDManager iniciado — aguardando HyperX QuadCast 2")
+            appendLog(.info, "IOHIDManager iniciado — aguardando HyperX QuadCast (1ª ou 2ª geração)")
         } else {
             let msg = String(format: "Falha ao abrir IOHIDManager (0x%08X)", UInt32(bitPattern: openResult))
             lastError = msg
             appendLog(.error, msg)
         }
+
+        startGen1USBWatcher()
     }
 
     func stopMonitoring() {
+        gen1PollTask?.cancel()
+        gen1PollTask = nil
         cleanupActiveDevice()
         if let mgr = manager {
             IOHIDManagerUnscheduleFromRunLoop(mgr, CFRunLoopGetMain(), CFRunLoopMode.defaultMode.rawValue)
@@ -96,12 +110,97 @@ final class QuadCastHIDManager {
         }
     }
 
-    // MARK: - Device Lifecycle
+    // MARK: - 1st-Generation QuadCast (QuadCast 1 & QuadCast S) USB Detection
+
+    private func startGen1USBWatcher() {
+        gen1PollTask?.cancel()
+        gen1PollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { break }
+                if self.activeDevice == nil {
+                    self.scanForGen1QuadCast()
+                }
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+    }
+
+    private func scanForGen1QuadCast() {
+        guard activeDevice == nil else { return }
+
+        if let detected = probeGen1USBDevice() {
+            let wasConnected = isConnected && isUsingCoreAudioFallback && deviceInfo.productID == detected.productID
+            deviceInfo = detected
+            isUsingCoreAudioFallback = true
+            isConnected = true
+            lastError = nil
+            supportsHeadphoneVolume = false
+            supportsMonitoring = false
+
+            if !wasConnected {
+                appendLog(.info, "Conectado (1ª Geração): \(detected.productName) (\(detected.vidPidFormatted))")
+                syncGen1CoreAudioState()
+            }
+        } else if isUsingCoreAudioFallback {
+            isUsingCoreAudioFallback = false
+            isConnected = false
+            isSyncing = false
+            appendLog(.info, "HyperX QuadCast (1ª Geração) desconectado")
+        }
+    }
+
+    private func probeGen1USBDevice() -> QuadCastDeviceInfo? {
+        guard let cfMatch = IOServiceMatching(kIOUSBHostDeviceClassName) else { return nil }
+        var iter: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, cfMatch, &iter) == KERN_SUCCESS else {
+            return nil
+        }
+        defer { IOObjectRelease(iter) }
+
+        var svc = IOIteratorNext(iter)
+        while svc != 0 {
+            defer {
+                IOObjectRelease(svc)
+                svc = IOIteratorNext(iter)
+            }
+            guard let vid = usbIntProperty(svc, key: "idVendor"),
+                  let pid = usbIntProperty(svc, key: "idProduct") else {
+                continue
+            }
+            let prodName = usbStringProperty(svc, key: "USB Product Name")
+            guard let model = QuadCastHardwareRegistry.model(forVendorID: vid, productID: pid, productName: prodName),
+                  (model == .quadCast1 || model == .quadCastS) else {
+                continue
+            }
+
+            var info = QuadCastDeviceInfo()
+            info.model = model
+            info.productName = prodName ?? model.displayName
+            info.manufacturer = usbStringProperty(svc, key: "USB Vendor Name") ?? (vid == QuadCastHardwareRegistry.kingstonVID ? "Kingston" : "HP, Inc")
+            info.vendorID = vid
+            info.productID = pid
+            info.bcdDevice = usbIntProperty(svc, key: "bcdDevice") ?? 0
+            info.serialNumber = usbStringProperty(svc, key: "USB Serial Number") ?? "—"
+            return info
+        }
+        return nil
+    }
+
+    private func syncGen1CoreAudioState() {
+        coreAudio?.refreshCoreAudioInfo()
+        if let gain = coreAudio?.readInputGainPercent() {
+            micGain = gain
+        }
+        if let muted = coreAudio?.readInputMute() {
+            isMuted = muted
+        }
+    }
+
+    // MARK: - 2nd-Generation Device Lifecycle (RealtekV7 HID)
 
     private func handleDeviceMatched(_ device: IOHIDDevice) {
         let maxOut = intProperty(device, key: kIOHIDMaxOutputReportSizeKey) ?? 0
         guard maxOut >= RealtekV7Protocol.packetSize else {
-            // Ignore non-64-byte collections if any appear separately
             return
         }
 
@@ -111,6 +210,7 @@ final class QuadCastHIDManager {
 
         cleanupActiveDevice()
         activeDevice = device
+        isUsingCoreAudioFallback = false
 
         var info = QuadCastDeviceInfo()
         info.productName = stringProperty(device, key: kIOHIDProductKey) ?? "HyperX QuadCast 2"
@@ -119,6 +219,11 @@ final class QuadCastHIDManager {
         info.productID = intProperty(device, key: kIOHIDProductIDKey) ?? 0x07B4
         info.bcdDevice = intProperty(device, key: kIOHIDVersionNumberKey) ?? 0
         info.serialNumber = stringProperty(device, key: kIOHIDSerialNumberKey) ?? "—"
+        info.model = QuadCastHardwareRegistry.model(
+            forVendorID: info.vendorID,
+            productID: info.productID,
+            productName: info.productName
+        ) ?? .quadCast2
         deviceInfo = info
 
         let buf = UnsafeMutablePointer<UInt8>.allocate(capacity: RealtekV7Protocol.packetSize)
@@ -145,7 +250,7 @@ final class QuadCastHIDManager {
         lastError = nil
         supportsHeadphoneVolume = false
         supportsMonitoring = false
-        appendLog(.info, "Conectado: \(info.productName) (\(info.vidPidFormatted), S/N \(info.serialNumber))")
+        appendLog(.info, "Conectado (\(info.model.generationLabel)): \(info.productName) (\(info.vidPidFormatted), S/N \(info.serialNumber))")
 
         Task {
             await refreshAllState()
@@ -180,6 +285,14 @@ final class QuadCastHIDManager {
 
     func refreshAllState() async {
         guard isConnected else { return }
+
+        if isUsingCoreAudioFallback {
+            isSyncing = true
+            syncGen1CoreAudioState()
+            isSyncing = false
+            return
+        }
+
         isSyncing = true
         defer { isSyncing = false }
 
@@ -202,13 +315,20 @@ final class QuadCastHIDManager {
     }
 
     func setPolarPattern(_ pattern: PolarPattern) {
+        guard deviceInfo.model.supportsSoftwarePolarPattern else { return }
         polarPattern = pattern
-        send(opcode: .setPolarPattern, value: pattern.rawValue, label: "SET Padrão Polar -> \(pattern.displayName)")
+        let hwCode = pattern.hardwareCode(for: deviceInfo.model)
+        send(opcode: .setPolarPattern, value: hwCode, label: "SET Padrão Polar -> \(pattern.displayName)")
     }
 
     func setMuted(_ muted: Bool) {
         isMuted = muted
-        send(opcode: .setMicMute, value: muted ? 0x01 : 0x00, label: "SET Mute -> \(muted ? "Mutado" : "Ativo")")
+        if isUsingCoreAudioFallback {
+            let ok = coreAudio?.setInputMute(muted) ?? false
+            appendLog(ok ? .outgoing : .error, "CoreAudio Mute -> \(muted ? "Mutado" : "Ativo")")
+        } else {
+            send(opcode: .setMicMute, value: muted ? 0x01 : 0x00, label: "SET Mute -> \(muted ? "Mutado" : "Ativo")")
+        }
     }
 
     func toggleMute() {
@@ -216,6 +336,7 @@ final class QuadCastHIDManager {
     }
 
     func setHighPassFilter(_ enabled: Bool) {
+        guard deviceInfo.model.supportsHighPassFilter else { return }
         highPassFilterEnabled = enabled
         send(opcode: .setHighPassFilter, value: enabled ? 0x01 : 0x00, label: "SET HPF -> \(enabled ? "Ligado" : "Desligado")")
     }
@@ -223,6 +344,22 @@ final class QuadCastHIDManager {
     func setMicGain(_ gain: Int, immediate: Bool = false) {
         let clamped = min(max(gain, 0), 100)
         micGain = clamped
+
+        if isUsingCoreAudioFallback {
+            gainDebounceTask?.cancel()
+            if immediate {
+                _ = coreAudio?.setInputGainPercent(clamped)
+                appendLog(.outgoing, "CoreAudio Ganho -> \(clamped)%")
+            } else {
+                gainDebounceTask = Task {
+                    try? await Task.sleep(for: .milliseconds(35))
+                    guard !Task.isCancelled else { return }
+                    _ = coreAudio?.setInputGainPercent(clamped)
+                }
+            }
+            return
+        }
+
         gainDebounceTask?.cancel()
         if immediate {
             send(opcode: .setMicGain, value: UInt8(clamped), label: "SET Ganho -> \(clamped)%")
@@ -292,7 +429,7 @@ final class QuadCastHIDManager {
 
     private func handleInputReport(reportID: UInt32, bytes: [UInt8]) {
         guard reportID == UInt32(RealtekV7Protocol.reportID),
-              let parsed = RealtekV7Protocol.parse(report: bytes) else {
+              let parsed = RealtekV7Protocol.parse(report: bytes, model: deviceInfo.model) else {
             return
         }
 
@@ -303,6 +440,9 @@ final class QuadCastHIDManager {
             deviceInfo.vendorID = Int(vid)
             deviceInfo.productID = Int(pid)
             deviceInfo.bcdDevice = Int(bcd)
+            if let detected = QuadCastHardwareRegistry.model(forVendorID: Int(vid), productID: Int(pid), productName: deviceInfo.productName) {
+                deviceInfo.model = detected
+            }
             if !ascii.isEmpty {
                 deviceInfo.firmwareInfoString = ascii
             }
@@ -361,5 +501,13 @@ final class QuadCastHIDManager {
     private func intProperty(_ device: IOHIDDevice, key: String) -> Int? {
         guard let val = IOHIDDeviceGetProperty(device, key as CFString) else { return nil }
         return (val as? NSNumber)?.intValue
+    }
+
+    private func usbStringProperty(_ service: io_service_t, key: String) -> String? {
+        IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? String
+    }
+
+    private func usbIntProperty(_ service: io_service_t, key: String) -> Int? {
+        (IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? NSNumber)?.intValue
     }
 }

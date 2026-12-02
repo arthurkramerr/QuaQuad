@@ -6,6 +6,7 @@ import Observation
 @MainActor
 @Observable
 final class CoreAudioMonitor {
+    private(set) var audioDeviceID: AudioDeviceID? = nil
     private(set) var audioDeviceName: String? = nil
     private(set) var sampleRate: Double = 0
     private(set) var inputChannels: Int = 0
@@ -40,7 +41,9 @@ final class CoreAudioMonitor {
         }
 
         for dev in devices {
-            if let name = getDeviceName(dev), name.localizedCaseInsensitiveContains("QuadCast") {
+            if let name = getDeviceName(dev), name.localizedCaseInsensitiveContains("QuadCast"),
+               getInputChannelCount(dev) > 0 {
+                audioDeviceID = dev
                 audioDeviceName = name
                 sampleRate = getSampleRate(dev)
                 inputChannels = getInputChannelCount(dev)
@@ -48,6 +51,90 @@ final class CoreAudioMonitor {
             }
         }
         clearDeviceInfo()
+    }
+
+    // MARK: - CoreAudio UAC Input Gain & Mute (usado na 1ª Geração: QuadCast 1 & QuadCast S)
+
+    func readInputGainPercent() -> Int? {
+        guard let dev = audioDeviceID else { return nil }
+        for element: UInt32 in [kAudioObjectPropertyElementMain, 1] {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyVolumeScalar,
+                mScope: kAudioDevicePropertyScopeInput,
+                mElement: element
+            )
+            if AudioObjectHasProperty(dev, &addr) {
+                var scalar: Float32 = 0
+                var size = UInt32(MemoryLayout<Float32>.size)
+                if AudioObjectGetPropertyData(dev, &addr, 0, nil, &size, &scalar) == noErr {
+                    return min(max(Int((scalar * 100.0).rounded()), 0), 100)
+                }
+            }
+        }
+        return nil
+    }
+
+    @discardableResult
+    func setInputGainPercent(_ percent: Int) -> Bool {
+        guard let dev = audioDeviceID else { return false }
+        var scalar = Float32(min(max(percent, 0), 100)) / 100.0
+        var applied = false
+        for element: UInt32 in [kAudioObjectPropertyElementMain, 1, 2] {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyVolumeScalar,
+                mScope: kAudioDevicePropertyScopeInput,
+                mElement: element
+            )
+            var isSettable: DarwinBoolean = false
+            if AudioObjectHasProperty(dev, &addr),
+               AudioObjectIsPropertySettable(dev, &addr, &isSettable) == noErr,
+               isSettable.boolValue {
+                let status = AudioObjectSetPropertyData(dev, &addr, 0, nil, UInt32(MemoryLayout<Float32>.size), &scalar)
+                if status == noErr { applied = true }
+            }
+        }
+        return applied
+    }
+
+    func readInputMute() -> Bool? {
+        guard let dev = audioDeviceID else { return nil }
+        for element: UInt32 in [kAudioObjectPropertyElementMain, 1] {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyMute,
+                mScope: kAudioDevicePropertyScopeInput,
+                mElement: element
+            )
+            if AudioObjectHasProperty(dev, &addr) {
+                var muted: UInt32 = 0
+                var size = UInt32(MemoryLayout<UInt32>.size)
+                if AudioObjectGetPropertyData(dev, &addr, 0, nil, &size, &muted) == noErr {
+                    return muted != 0
+                }
+            }
+        }
+        return nil
+    }
+
+    @discardableResult
+    func setInputMute(_ muted: Bool) -> Bool {
+        guard let dev = audioDeviceID else { return false }
+        var val: UInt32 = muted ? 1 : 0
+        var applied = false
+        for element: UInt32 in [kAudioObjectPropertyElementMain, 1, 2] {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyMute,
+                mScope: kAudioDevicePropertyScopeInput,
+                mElement: element
+            )
+            var isSettable: DarwinBoolean = false
+            if AudioObjectHasProperty(dev, &addr),
+               AudioObjectIsPropertySettable(dev, &addr, &isSettable) == noErr,
+               isSettable.boolValue {
+                let status = AudioObjectSetPropertyData(dev, &addr, 0, nil, UInt32(MemoryLayout<UInt32>.size), &val)
+                if status == noErr { applied = true }
+            }
+        }
+        return applied
     }
 
     func toggleLevelMeter() {
@@ -118,6 +205,7 @@ final class CoreAudioMonitor {
     // MARK: - CoreAudio Property Readers
 
     private func clearDeviceInfo() {
+        audioDeviceID = nil
         audioDeviceName = nil
         sampleRate = 0
         inputChannels = 0

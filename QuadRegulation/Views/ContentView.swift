@@ -54,17 +54,19 @@ struct ContentView: View {
         }
         .frame(minWidth: 580, minHeight: 620)
         .onAppear {
-            lighting.syncWithAudioDevice(isConnected: hid.isConnected, audioProductID: hid.deviceInfo.productID)
+            hid.coreAudio = audio
+            lighting.syncWithAudioDevice(isConnected: hid.isConnected, model: hid.deviceInfo.model)
         }
         .onChange(of: hid.isConnected) { _, connected in
+            hid.coreAudio = audio
             audio.refreshCoreAudioInfo()
-            lighting.syncWithAudioDevice(isConnected: connected, audioProductID: hid.deviceInfo.productID)
+            lighting.syncWithAudioDevice(isConnected: connected, model: hid.deviceInfo.model)
             if !connected {
                 audio.stopLevelMeter()
             }
         }
-        .onChange(of: hid.deviceInfo.productID) { _, newPID in
-            lighting.syncWithAudioDevice(isConnected: hid.isConnected, audioProductID: newPID)
+        .onChange(of: hid.deviceInfo.model) { _, newModel in
+            lighting.syncWithAudioDevice(isConnected: hid.isConnected, model: newModel)
         }
     }
 
@@ -75,11 +77,21 @@ struct ContentView: View {
                 .frame(width: 10, height: 10)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(hid.isConnected ? hid.deviceInfo.productName : "HyperX QuadCast 2 desconectado")
-                    .font(.headline)
+                HStack(spacing: 6) {
+                    Text(hid.isConnected ? hid.deviceInfo.productName : "HyperX QuadCast desconectado")
+                        .font(.headline)
+                    if hid.isConnected {
+                        Text(hid.deviceInfo.model.generationLabel)
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.secondary.opacity(0.18), in: Capsule())
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 Text(hid.isConnected
                      ? "\(hid.deviceInfo.vidPidFormatted) • S/N \(hid.deviceInfo.serialNumber)"
-                     : "Conecte o microfone via USB para configurar")
+                     : "Conecte qualquer HyperX QuadCast (1, S, 2 ou 2 S) via USB")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -114,10 +126,10 @@ struct ContentView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(.secondary)
 
-            Text("Nenhum HyperX QuadCast 2 detectado")
+            Text("Nenhum HyperX QuadCast detectado")
                 .font(.title2.weight(.semibold))
 
-            Text("Conecte o microfone à porta USB do Mac. A detecção é automática e os controles aparecerão assim que o dispositivo for reconhecido.")
+            Text("Conecte seu HyperX QuadCast, QuadCast S, QuadCast 2 ou QuadCast 2 S à porta USB do Mac. A detecção é automática.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

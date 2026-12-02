@@ -16,6 +16,10 @@ struct DeviceInfoView: View {
             GroupBox("Informações do Dispositivo") {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                     GridRow {
+                        Text("Modelo").foregroundStyle(.secondary)
+                        Text(hid.deviceInfo.model.displayName)
+                    }
+                    GridRow {
                         Text("Produto").foregroundStyle(.secondary)
                         Text(hid.deviceInfo.productName)
                     }

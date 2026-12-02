@@ -1,10 +1,23 @@
 # QuadRegulation
 
-**Aplicativo nativo para macOS (SwiftUI + IOKit + IOUSBHost + CoreAudio) para configurar o microfone HyperX QuadCast 2 (e QuadCast 2 S) sem precisar do HyperX NGENUITY do Windows.**
+**Aplicativo nativo para macOS (SwiftUI + IOKit + IOUSBHost + CoreAudio) para configurar qualquer microfone da linha HyperX QuadCast — 1ª Geração (`QuadCast` e `QuadCast S`) e 2ª Geração (`QuadCast 2` e `QuadCast 2 S`) — sem precisar do HyperX NGENUITY do Windows.**
 
 ![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-black?logo=apple)
 ![Swift 5](https://img.shields.io/badge/Swift-5.0-F05138?logo=swift&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+
+---
+
+## Modelos Suportados (1ª e 2ª Geração)
+
+O **QuadRegulation** identifica automaticamente o modelo e a geração do microfone conectado via USB (tanto revisões originais **Kingston `0x0951`** quanto **HP `0x03F0`**) e adapta os controles disponíveis ao hardware real:
+
+| Modelo | Geração | VID : PIDs Suportados | Áudio (Ganho / Mute / VU) | Padrão Polar & HPF | Iluminação LED |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **HyperX QuadCast** | 1ª Geração | `0x0951:0x16DF` (Kingston)<br>`0x03F0:0x058B`, `0x0D8B`, `0x0B8C` (HP) | CoreAudio UAC (Ganho, Mute + VU Meter) | Seletor físico traseiro (guia visual no app) | LED vermelho fixo por hardware (sem controle USB) |
+| **HyperX QuadCast S** | 1ª Geração | `0x0951:0x171F` (Kingston)<br>`0x03F0:0x0F8B`, `0x028C`, `0x048C`, `0x068C` (HP) | CoreAudio UAC (Ganho, Mute + VU Meter) | Seletor físico traseiro (guia visual no app) | **RGB Dual-Zone** via USB `0x04/0xF2` (cores, brilho, Sólido, Respiração, Onda, Ciclo RGB) |
+| **HyperX QuadCast 2** | 2ª Geração | Áudio: `0x03F0:0x07B4`<br>LED: `0x03F0:0x09AF` | RealtekV7 HID `0x77` (Ganho, Mute + VU Meter) | **Controle completo via USB** (Padrão Polar + HPF) | **LED Vermelho Monocromático** via USB `0x04/0xF2` (brilho 0–100%, liga/desliga, Respiração) |
+| **HyperX QuadCast 2 S** | 2ª Geração | Áudio: `0x03F0:0x0D84`, `0x0FB4`<br>LED: `0x03F0:0x02B5` | RealtekV7 HID `0x77` (Ganho, Mute, Fone, Monitoramento + VU) | **Controle completo via USB** (Padrão Polar + HPF) | **RGB Completo** via `UniversalProtocol` (cores, brilho e efeitos RGB) |
 
 ---
 
@@ -18,7 +31,7 @@
 xattr -cr /Applications/QuadRegulation.app
 ```
 
-> **Requisitos:** macOS 14.0 (Sonoma) ou superior • Apple Silicon ou Intel • HyperX QuadCast 2 (ou QuadCast 2 S) conectado via USB.
+> **Requisitos:** macOS 14.0 (Sonoma) ou superior • Apple Silicon ou Intel • Qualquer **HyperX QuadCast** (1, S, 2 ou 2 S) conectado via USB.
 
 ---
 
@@ -51,12 +64,14 @@ Exibe metadados USB/HID, status do controlador de LED, taxa de amostragem CoreAu
 
 ## Funcionalidades
 
-- **Detecção USB Automática (Hot-Plug):** reconhece instantaneamente quando o microfone é conectado ou desconectado via `IOHIDManager` e `IOUSBHost`.
-- **Sincronização Bidirecional com o Hardware:** alterações feitas diretamente no microfone (toque no sensor de *mute*, giro do *knob* de ganho ou troca física de padrão polar) atualizam a interface em tempo real.
-- **Hub Visual de Padrão Polar:** seleção visual dos 4 padrões (**Cardioide**, **Omnidirecional**, **Estéreo** e **Bidirecional**) com curvas polares desenhadas em `Canvas`.
+- **Detecção Automática Multi-Geração (Hot-Plug):** reconhece automaticamente qualquer modelo **QuadCast 1**, **QuadCast S**, **QuadCast 2** ou **QuadCast 2 S** (Kingston `0x0951` e HP `0x03F0`) via `IOHIDManager` e `IOUSBHost`.
+- **Sincronização Bidirecional com o Hardware:** na 2ª geração, alterações feitas diretamente no microfone (toque no sensor de *mute*, giro do *knob* de ganho ou troca física de padrão polar) atualizam a interface em tempo real; na 1ª geração, Ganho e Mute são sincronizados diretamente via **CoreAudio UAC**.
+- **Hub Visual de Padrão Polar:** seleção visual dos 4 padrões (**Cardioide**, **Omnidirecional**, **Estéreo** e **Bidirecional**) com curvas polares desenhadas em `Canvas` (controle via USB na 2ª geração e guia visual interativo na 1ª geração).
 - **Hub Visual de Iluminação com Detecção de Capacidade:**
+  - **HyperX QuadCast (1ª Geração):** identifica LED vermelho fixo por hardware (vinculado ao sensor de mute).
+  - **HyperX QuadCast S (1ª Geração):** habilita controle **RGB Dual-Zone** completo (cores, brilho `0–100%`, Sólido, Respiração, Onda e Ciclo RGB) via protocolo `0x04 0xF2`.
   - **HyperX QuadCast 2 (`0x03F0:0x07B4` / `0x09AF`):** trava automaticamente a cor em **Vermelho HyperX** (hardware monocromático) e controla brilho (`0–100%`), liga/desliga e efeito **Respiração** diretamente no LED físico.
-  - **HyperX QuadCast 2 S (`0x03F0:0x0D84` ou `0x0FB4` / `0x02B5`):** habilita seletor de cor RGB completo, presets de cores e efeitos RGB.
+  - **HyperX QuadCast 2 S (`0x03F0:0x0D84` ou `0x0FB4` / `0x02B5`):** habilita seletor de cor RGB completo, presets de cores e efeitos RGB via `UniversalProtocol`.
 - **Processamento DSP:** ativa/desativa o **Filtro Passa-Alta (High-Pass Filter)** embarcado no DSP Realtek.
 - **Medidor de Entrada (VU Meter):** monitoramento opcional via `AVAudioEngine` / `CoreAudio`.
 - **Menu Bar Extra:** controles rápidos de Mute, Ganho, Padrão Polar, HPF e Brilho do LED direto da barra de menus do macOS.

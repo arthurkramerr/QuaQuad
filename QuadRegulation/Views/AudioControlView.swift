@@ -10,7 +10,9 @@ struct AudioControlView: View {
             VStack(alignment: .leading, spacing: 16) {
                 muteAndGainSection
                 polarPatternSection
-                filterSection
+                if hid.deviceInfo.model.supportsHighPassFilter {
+                    filterSection
+                }
 
                 if hid.supportsHeadphoneVolume || hid.supportsMonitoring {
                     monitoringSection
@@ -89,9 +91,15 @@ struct AudioControlView: View {
             PolarPatternVisualHub(
                 selectedPattern: hid.polarPattern,
                 isMuted: hid.isMuted,
-                accentColor: lighting.effectiveColor.swiftUIColor
+                accentColor: lighting.effectiveColor.swiftUIColor,
+                model: hid.deviceInfo.model
             ) { pattern in
-                hid.setPolarPattern(pattern)
+                if hid.deviceInfo.model.supportsSoftwarePolarPattern {
+                    hid.setPolarPattern(pattern)
+                } else {
+                    // Na 1ª geração, permite inspecionar visualmente cada curva de captação
+                    hid.polarPattern = pattern
+                }
             }
             .padding(8)
         }

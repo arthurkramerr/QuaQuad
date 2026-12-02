@@ -4,17 +4,20 @@ import IOKit.hid
 import IOUSBHost
 import Observation
 
-/// Controlador de iluminação LED para HyperX QuadCast 2 (0x09AF, monocromático vermelho via protocolo 0x04 0xF2)
-/// e HyperX QuadCast 2 S (0x02B5, RGB completo via UniversalProtocol).
+/// Controlador unificado de iluminação LED para toda a linha HyperX QuadCast:
+/// - QuadCast 1 (1ª Gen): LED vermelho fixo por hardware (sem controle USB)
+/// - QuadCast S (1ª Gen): RGB dual-zone via protocolo 0x04 0xF2 + 0x81 (Feature Report wValue=0x0300)
+/// - QuadCast 2 (2ª Gen, 0x09AF): LED vermelho monocromático via protocolo 0x04 0xF2 + 0x81
+/// - QuadCast 2 S (2ª Gen, 0x02B5): RGB completo via UniversalProtocol (HID Output 64B)
 @MainActor
 @Observable
 final class QuadCastLightingController {
-    static let vendorID: Int = 0x03F0
-    static let quadCast2ControllerPID: Int = 0x09AF
+    static let hpVendorID: Int = QuadCastHardwareRegistry.hpVID
     static let quadCast2SControllerPID: Int = 0x02B5
 
     // Hardware detection state
     private(set) var isControllerConnected: Bool = false
+    private(set) var controllerVID: Int? = nil
     private(set) var controllerPID: Int? = nil
     private(set) var capability: LightingCapability = .monochromeRed
     private(set) var transportDescription: String = "Não detectado"
@@ -27,7 +30,7 @@ final class QuadCastLightingController {
     var effectSpeed: Int = 50
     var selectedColor: RGBColor = .hyperXRed
 
-    /// Cor efetiva exibida e enviada ao microfone (travada em vermelho no QuadCast 2 monocromático)
+    /// Cor efetiva exibida e enviada ao microfone (travada em vermelho nos modelos monocromáticos)
     var effectiveColor: RGBColor {
         capability.supportsCustomColors ? selectedColor : .hyperXRed
     }
@@ -43,10 +46,10 @@ final class QuadCastLightingController {
     private var brightnessDebounceTask: Task<Void, Never>?
     private var speedDebounceTask: Task<Void, Never>?
 
-    // Continuous direct-display loop for QuadCast 2 (0x09AF requires periodic 0x04 0xF2 refresh)
+    // Continuous direct-display loop for QuadCast S & QuadCast 2 (0x04 0xF2 refresh)
     private var directDisplayTask: Task<Void, Never>?
     private var hasUserConfiguredLighting: Bool = false
-    private var breathingStartDate: Date = Date()
+    private var effectStartDate: Date = Date()
 
     init() {
         startRGBHIDMonitoring()
@@ -55,55 +58,69 @@ final class QuadCastLightingController {
 
     // MARK: - Capability & Connection Detection
 
-    /// Sincroniza a capacidade de LED com base no PID de áudio e re-escaneia o controlador USB de LEDs.
-    func syncWithAudioDevice(isConnected: Bool, audioProductID: Int) {
+    /// Sincroniza a capacidade de LED com base no modelo detectado e re-escaneia o controlador USB.
+    func syncWithAudioDevice(isConnected: Bool, model: QuadCastModel) {
         if !isConnected {
             stopDirectDisplayLoop()
             closeUSBInterface()
             if rgbHIDDevice == nil {
                 isControllerConnected = false
+                controllerVID = nil
                 controllerPID = nil
                 transportDescription = "Desconectado"
             }
             return
         }
 
-        if audioProductID == 0x0D84 || audioProductID == 0x0FB4 {
-            capability = .fullRGB
-        } else {
-            capability = .monochromeRed
+        capability = model.lightingCapability
+        if !capability.supportsCustomColors {
             selectedColor = .hyperXRed
-            if !availableModes.contains(mode) {
-                mode = .solid
-            }
+        }
+        if !availableModes.contains(mode) {
+            mode = .solid
+        }
+
+        if model == .quadCast1 {
+            stopDirectDisplayLoop()
+            closeUSBInterface()
+            isControllerConnected = false
+            controllerVID = nil
+            controllerPID = nil
+            transportDescription = "Hardware fixo (sem controle USB)"
+            lastStatusMessage = nil
+            return
         }
 
         refreshControllerConnection()
     }
 
     func refreshControllerConnection() {
-        // 1. If QuadCast 2 S RGB HID controller (0x02B5) is already matched, keep it
+        // 1. QuadCast 2 S RGB HID controller (0x03F0:0x02B5)
         if rgbHIDDevice != nil {
             stopDirectDisplayLoop()
             isControllerConnected = true
+            controllerVID = Self.hpVendorID
             controllerPID = Self.quadCast2SControllerPID
             capability = .fullRGB
             transportDescription = "USB HID Output (0x03F0:0x02B5)"
             return
         }
 
-        // 2. Otherwise probe QuadCast 2 monochrome controller (0x09AF, Interface #0) via IOUSBHost
+        // 2. QuadCast 2 (0x03F0:0x09AF) OR QuadCast S (0x0951:0x171F, 0x03F0:0x0F8B/028C/048C/068C)
         closeUSBInterface()
-        if let iface = openQuadCast2ControllerInterface() {
-            usbInterface = iface
+        if let opened = openDirectDisplayControllerInterface() {
+            usbInterface = opened.interface
             isControllerConnected = true
-            controllerPID = Self.quadCast2ControllerPID
-            capability = .monochromeRed
-            selectedColor = .hyperXRed
+            controllerVID = opened.vid
+            controllerPID = opened.pid
+            capability = opened.model.lightingCapability
+            if !capability.supportsCustomColors {
+                selectedColor = .hyperXRed
+            }
             if !availableModes.contains(mode) {
                 mode = .solid
             }
-            transportDescription = "USB Feature 0x04/0xF2 (0x03F0:0x09AF)"
+            transportDescription = String(format: "USB Feature 0x04/0xF2 (0x%04X:0x%04X)", opened.vid, opened.pid)
             lastStatusMessage = nil
             if hasUserConfiguredLighting {
                 ensureDirectDisplayLoopRunning()
@@ -111,14 +128,20 @@ final class QuadCastLightingController {
         } else {
             stopDirectDisplayLoop()
             isControllerConnected = false
+            controllerVID = nil
             controllerPID = nil
-            transportDescription = "Controlador LED não encontrado"
+            if capability == .hardwareFixedRed {
+                transportDescription = "Hardware fixo (sem controle USB)"
+            } else {
+                transportDescription = "Controlador LED não encontrado"
+            }
         }
     }
 
     // MARK: - User Actions
 
     func setLightEnabled(_ enabled: Bool) {
+        guard capability.supportsUSBControl else { return }
         isLightEnabled = enabled
         hasUserConfiguredLighting = true
         if enabled && mode == .off {
@@ -136,11 +159,12 @@ final class QuadCastLightingController {
             }
         } else {
             ensureDirectDisplayLoopRunning()
-            sendQuadCast2CurrentFrame(statusLabel: enabled ? "LED Ligado (\(brightness)%)" : "LED Desligado")
+            sendDirectDisplayCurrentFrame(statusLabel: enabled ? "LED Ligado (\(brightness)%)" : "LED Desligado")
         }
     }
 
     func setBrightness(_ percent: Int, immediate: Bool = false) {
+        guard capability.supportsUSBControl else { return }
         let clamped = min(max(percent, 0), 100)
         brightness = clamped
         hasUserConfiguredLighting = true
@@ -164,22 +188,18 @@ final class QuadCastLightingController {
         } else {
             ensureDirectDisplayLoopRunning()
             if immediate {
-                sendQuadCast2CurrentFrame(statusLabel: "Brilho \(clamped)%")
+                sendDirectDisplayCurrentFrame(statusLabel: "Brilho \(clamped)%")
             }
         }
     }
 
     func setMode(_ newMode: LightingMode) {
-        guard availableModes.contains(newMode) else { return }
+        guard capability.supportsUSBControl, availableModes.contains(newMode) else { return }
         mode = newMode
         hasUserConfiguredLighting = true
-        breathingStartDate = Date()
+        effectStartDate = Date()
 
-        if newMode == .off {
-            isLightEnabled = false
-        } else {
-            isLightEnabled = true
-        }
+        isLightEnabled = (newMode != .off)
 
         if rgbHIDDevice != nil {
             if newMode == .off {
@@ -193,7 +213,7 @@ final class QuadCastLightingController {
             }
         } else {
             ensureDirectDisplayLoopRunning()
-            sendQuadCast2CurrentFrame(statusLabel: "Modo \(newMode.displayName)")
+            sendDirectDisplayCurrentFrame(statusLabel: "Modo \(newMode.displayName)")
         }
     }
 
@@ -216,10 +236,15 @@ final class QuadCastLightingController {
                 UniversalProtocol.makePresetModeSetup(mode: targetMode, color: effectiveColor, speed: UInt16(effectSpeed)),
                 description: "Cor \(effectiveColor.hexString)"
             )
+        } else {
+            // QuadCast S (1ª Geração RGB) via 0x04 0xF2
+            ensureDirectDisplayLoopRunning()
+            sendDirectDisplayCurrentFrame(statusLabel: "Cor \(effectiveColor.hexString)")
         }
     }
 
     func setEffectSpeed(_ speed: Int) {
+        guard capability.supportsUSBControl else { return }
         let clamped = min(max(speed, 1), 100)
         effectSpeed = clamped
         hasUserConfiguredLighting = true
@@ -240,16 +265,16 @@ final class QuadCastLightingController {
         }
     }
 
-    // MARK: - QuadCast 2 (0x09AF) Direct Display Loop (0x04 0xF2 + 0x81)
+    // MARK: - Direct Display Loop (0x04 0xF2 + 0x81) — QuadCast 2 (0x09AF) & QuadCast S (1st Gen RGB)
 
     private func ensureDirectDisplayLoopRunning() {
-        guard rgbHIDDevice == nil else { return }
+        guard rgbHIDDevice == nil, capability.supportsUSBControl else { return }
         guard directDisplayTask == nil else { return }
 
         directDisplayTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { break }
-                self.sendQuadCast2CurrentFrame(statusLabel: nil)
+                self.sendDirectDisplayCurrentFrame(statusLabel: nil)
                 try? await Task.sleep(for: .milliseconds(55))
             }
         }
@@ -260,44 +285,78 @@ final class QuadCastLightingController {
         directDisplayTask = nil
     }
 
-    private func computeCurrentQuadCast2FrameColor() -> RGBColor {
+    private func computeDirectDisplayFrameColors() -> (upper: RGBColor, lower: RGBColor) {
         guard isLightEnabled, mode != .off, brightness > 0 else {
-            return RGBColor(r: 0, g: 0, b: 0)
+            let off = RGBColor(r: 0, g: 0, b: 0)
+            return (off, off)
         }
 
         let baseLevel = Double(brightness) / 100.0
-        let level: Double
-        if mode == .breathing {
-            let freq = 0.25 + (Double(effectSpeed) / 100.0) * 1.15
-            let elapsed = Date().timeIntervalSince(breathingStartDate)
-            let wave = 0.5 + 0.5 * sin(elapsed * freq * 2.0 * .pi)
-            level = baseLevel * (0.08 + 0.92 * wave)
-        } else {
-            level = baseLevel
+        let freq = 0.25 + (Double(effectSpeed) / 100.0) * 1.15
+        let elapsed = Date().timeIntervalSince(effectStartDate)
+
+        // Monochrome QuadCast 2: drive red channel only
+        if !capability.supportsCustomColors {
+            let level: Double
+            if mode == .breathing {
+                let wave = 0.5 + 0.5 * sin(elapsed * freq * 2.0 * .pi)
+                level = baseLevel * (0.08 + 0.92 * wave)
+            } else {
+                level = baseLevel
+            }
+            let r = UInt8(clamping: Int((level * 255.0).rounded()))
+            let c = RGBColor(r: r, g: 0, b: 0)
+            return (c, c)
         }
 
-        let r = UInt8(clamping: Int((level * 255.0).rounded()))
-        return RGBColor(r: r, g: 0, b: 0)
+        // Full RGB QuadCast S (dual-zone upper + lower)
+        switch mode {
+        case .solid:
+            let c = effectiveColor.scaled(by: baseLevel)
+            return (c, c)
+
+        case .breathing:
+            let wave = 0.5 + 0.5 * sin(elapsed * freq * 2.0 * .pi)
+            let c = effectiveColor.scaled(by: baseLevel * (0.08 + 0.92 * wave))
+            return (c, c)
+
+        case .colorCycle:
+            let hue = elapsed * freq * 0.35
+            let c = RGBColor.fromHSV(hue: hue, saturation: 1.0, value: baseLevel)
+            return (c, c)
+
+        case .wave:
+            let hueUpper = elapsed * freq * 0.45
+            let hueLower = hueUpper + 0.22
+            let upper = RGBColor.fromHSV(hue: hueUpper, saturation: 1.0, value: baseLevel)
+            let lower = RGBColor.fromHSV(hue: hueLower, saturation: 1.0, value: baseLevel)
+            return (upper, lower)
+
+        case .off:
+            let off = RGBColor(r: 0, g: 0, b: 0)
+            return (off, off)
+        }
     }
 
-    private func sendQuadCast2CurrentFrame(statusLabel: String?) {
+    private func sendDirectDisplayCurrentFrame(statusLabel: String?) {
         if usbInterface == nil {
-            usbInterface = openQuadCast2ControllerInterface()
-            if usbInterface != nil {
+            if let opened = openDirectDisplayControllerInterface() {
+                usbInterface = opened.interface
                 isControllerConnected = true
-                controllerPID = Self.quadCast2ControllerPID
-                transportDescription = "USB Feature 0x04/0xF2 (0x03F0:0x09AF)"
+                controllerVID = opened.vid
+                controllerPID = opened.pid
+                transportDescription = String(format: "USB Feature 0x04/0xF2 (0x%04X:0x%04X)", opened.vid, opened.pid)
             }
         }
 
         guard let iface = usbInterface else {
-            lastStatusMessage = "Controlador LED USB (0x09AF) não disponível"
+            lastStatusMessage = "Controlador LED USB não disponível"
             return
         }
 
         let header = UniversalProtocol.makeQuadCast2DisplayHeader()
-        let frameColor = computeCurrentQuadCast2FrameColor()
-        let dataPacket = UniversalProtocol.makeQuadCast2DisplayFrame(upper: frameColor, lower: frameColor)
+        let colors = computeDirectDisplayFrameColors()
+        let dataPacket = UniversalProtocol.makeQuadCast2DisplayFrame(upper: colors.upper, lower: colors.lower)
 
         do {
             try sendFeatureReport(iface: iface, packet: header)
@@ -306,7 +365,7 @@ final class QuadCastLightingController {
                 lastStatusMessage = "Aplicado no hardware: \(statusLabel)"
             }
         } catch {
-            lastStatusMessage = "Erro USB LED (0x09AF): \(error.localizedDescription)"
+            lastStatusMessage = "Erro USB LED: \(error.localizedDescription)"
             closeUSBInterface()
         }
     }
@@ -338,39 +397,42 @@ final class QuadCastLightingController {
         }
     }
 
-    private func openQuadCast2ControllerInterface() -> IOUSBHostInterface? {
-        guard let cfMatch = IOServiceMatching(kIOUSBHostDeviceClassName) else { return nil }
-        let matching = cfMatch as NSMutableDictionary
-        matching["idVendor"] = Self.vendorID
-        matching["idProduct"] = Self.quadCast2ControllerPID
+    private func openDirectDisplayControllerInterface() -> (interface: IOUSBHostInterface, vid: Int, pid: Int, model: QuadCastModel)? {
+        for target in QuadCastHardwareRegistry.allDirectDisplayLEDIDs {
+            guard let cfMatch = IOServiceMatching(kIOUSBHostDeviceClassName) else { continue }
+            let matching = cfMatch as NSMutableDictionary
+            matching["idVendor"] = target.vid
+            matching["idProduct"] = target.pid
 
-        var iter: io_iterator_t = 0
-        guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iter) == KERN_SUCCESS else {
-            return nil
-        }
-        defer { IOObjectRelease(iter) }
-
-        let devSvc = IOIteratorNext(iter)
-        guard devSvc != 0 else { return nil }
-        defer { IOObjectRelease(devSvc) }
-
-        var childIter: io_iterator_t = 0
-        guard IORegistryEntryGetChildIterator(devSvc, kIOServicePlane, &childIter) == KERN_SUCCESS else {
-            return nil
-        }
-        defer { IOObjectRelease(childIter) }
-
-        var child = IOIteratorNext(childIter)
-        while child != 0 {
-            defer {
-                IOObjectRelease(child)
-                child = IOIteratorNext(childIter)
+            var iter: io_iterator_t = 0
+            guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iter) == KERN_SUCCESS else {
+                continue
             }
-            if IOObjectConformsTo(child, kIOUSBHostInterfaceClassName) != 0,
-               let bIfc = IORegistryEntryCreateCFProperty(child, "bInterfaceNumber" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Int,
-               bIfc == 0 {
-                if let iface = try? IOUSBHostInterface(__ioService: child, options: [], queue: nil, interestHandler: nil) {
-                    return iface
+            defer { IOObjectRelease(iter) }
+
+            let devSvc = IOIteratorNext(iter)
+            guard devSvc != 0 else { continue }
+            defer { IOObjectRelease(devSvc) }
+
+            var childIter: io_iterator_t = 0
+            guard IORegistryEntryGetChildIterator(devSvc, kIOServicePlane, &childIter) == KERN_SUCCESS else {
+                continue
+            }
+            defer { IOObjectRelease(childIter) }
+
+            var child = IOIteratorNext(childIter)
+            while child != 0 {
+                defer {
+                    IOObjectRelease(child)
+                    child = IOIteratorNext(childIter)
+                }
+                if IOObjectConformsTo(child, kIOUSBHostInterfaceClassName) != 0,
+                   let bIfc = IORegistryEntryCreateCFProperty(child, "bInterfaceNumber" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? Int,
+                   bIfc == 0 {
+                    if let iface = try? IOUSBHostInterface(__ioService: child, options: [], queue: nil, interestHandler: nil) {
+                        let model = QuadCastHardwareRegistry.model(forVendorID: target.vid, productID: target.pid) ?? .quadCast2
+                        return (iface, target.vid, target.pid, model)
+                    }
                 }
             }
         }
@@ -385,7 +447,7 @@ final class QuadCastLightingController {
     private func startRGBHIDMonitoring() {
         let mgr = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
         let criteria: [String: Any] = [
-            kIOHIDVendorIDKey as String: Self.vendorID,
+            kIOHIDVendorIDKey as String: Self.hpVendorID,
             kIOHIDProductIDKey as String: Self.quadCast2SControllerPID
         ]
         IOHIDManagerSetDeviceMatching(mgr, criteria as CFDictionary)
@@ -400,6 +462,7 @@ final class QuadCastLightingController {
                 this.stopDirectDisplayLoop()
                 this.rgbHIDDevice = device
                 this.isControllerConnected = true
+                this.controllerVID = QuadCastLightingController.hpVendorID
                 this.controllerPID = QuadCastLightingController.quadCast2SControllerPID
                 this.capability = .fullRGB
                 this.transportDescription = "USB HID Output (0x03F0:0x02B5)"

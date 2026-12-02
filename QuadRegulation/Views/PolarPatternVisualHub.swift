@@ -5,6 +5,7 @@ struct PolarPatternVisualHub: View {
     let selectedPattern: PolarPattern
     let isMuted: Bool
     let accentColor: Color
+    let model: QuadCastModel
     let onSelect: (PolarPattern) -> Void
 
     var body: some View {
@@ -53,9 +54,16 @@ struct PolarPatternVisualHub: View {
                         Circle()
                             .fill(isMuted ? Color.red : Color.green)
                             .frame(width: 7, height: 7)
-                        Text(isMuted ? "Microfone mutado" : "Captação ativa • Código HW 0x0\(selectedPattern.rawValue)")
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.secondary)
+                        if model.supportsSoftwarePolarPattern {
+                            let hw = selectedPattern.hardwareCode(for: model)
+                            Text(isMuted ? "Microfone mutado" : String(format: "Captação ativa • Código HW 0x%02X", hw))
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text("Seletor físico traseiro (\(model.generationLabel)) • Guia visual")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

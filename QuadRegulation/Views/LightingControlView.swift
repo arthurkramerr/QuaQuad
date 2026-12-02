@@ -11,9 +11,13 @@ struct LightingControlView: View {
             VStack(alignment: .leading, spacing: 16) {
                 capabilityBanner
                 visualMicrophoneHub
-                intensityAndPowerSection
-                modeSection
-                colorSection
+                if lighting.capability.supportsUSBControl {
+                    intensityAndPowerSection
+                    modeSection
+                    colorSection
+                } else {
+                    hardwareFixedInfoSection
+                }
             }
             .padding(.bottom, 8)
         }
@@ -38,7 +42,14 @@ struct LightingControlView: View {
                 HStack(spacing: 6) {
                     Text(lighting.capability.badgeTitle)
                         .font(.subheadline.weight(.semibold))
-                    if lighting.isControllerConnected {
+                    if !lighting.capability.supportsUSBControl {
+                        Text("Hardware Fixo")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.secondary.opacity(0.2), in: Capsule())
+                            .foregroundStyle(.secondary)
+                    } else if lighting.isControllerConnected {
                         Text("Conectado")
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 6)
@@ -357,6 +368,21 @@ struct LightingControlView: View {
                         }
                     }
                 }
+            }
+            .padding(8)
+        }
+    }
+
+    private var hardwareFixedInfoSection: some View {
+        GroupBox("Iluminação por Hardware") {
+            HStack(spacing: 12) {
+                Image(systemName: "info.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(RGBColor.hyperXRed.swiftUIColor)
+                Text("O HyperX QuadCast (1ª Geração) não possui controlador USB para ajuste de brilho ou cor. O LED vermelho acende automaticamente quando o microfone está ativo e apaga ao mutar no sensor superior.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(8)
         }

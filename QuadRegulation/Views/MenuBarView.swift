@@ -11,7 +11,7 @@ struct MenuBarView: View {
                 Circle()
                     .fill(hid.isConnected ? Color.green : Color.red)
                     .frame(width: 8, height: 8)
-                Text(hid.isConnected ? hid.deviceInfo.productName : "QuadCast 2 desconectado")
+                Text(hid.isConnected ? hid.deviceInfo.productName : "QuadCast desconectado")
                     .font(.headline)
             }
 
@@ -49,46 +49,52 @@ struct MenuBarView: View {
                     )
                 }
 
-                Picker("Padrão", selection: Binding(
-                    get: { hid.polarPattern },
-                    set: { hid.setPolarPattern($0) }
-                )) {
-                    ForEach(PolarPattern.allCases) { pattern in
-                        Text(pattern.displayName).tag(pattern)
+                if hid.deviceInfo.model.supportsSoftwarePolarPattern {
+                    Picker("Padrão", selection: Binding(
+                        get: { hid.polarPattern },
+                        set: { hid.setPolarPattern($0) }
+                    )) {
+                        ForEach(PolarPattern.allCases) { pattern in
+                            Text(pattern.displayName).tag(pattern)
+                        }
                     }
+                    .pickerStyle(.menu)
                 }
-                .pickerStyle(.menu)
 
-                Toggle("Filtro Passa-Alta (HPF)", isOn: Binding(
-                    get: { hid.highPassFilterEnabled },
-                    set: { hid.setHighPassFilter($0) }
-                ))
+                if hid.deviceInfo.model.supportsHighPassFilter {
+                    Toggle("Filtro Passa-Alta (HPF)", isOn: Binding(
+                        get: { hid.highPassFilterEnabled },
+                        set: { hid.setHighPassFilter($0) }
+                    ))
+                }
 
-                Divider()
+                if lighting.capability.supportsUSBControl {
+                    Divider()
 
-                Toggle("Iluminação LED", isOn: Binding(
-                    get: { lighting.isLightEnabled },
-                    set: { lighting.setLightEnabled($0) }
-                ))
+                    Toggle("Iluminação LED", isOn: Binding(
+                        get: { lighting.isLightEnabled },
+                        set: { lighting.setLightEnabled($0) }
+                    ))
 
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("Brilho LED")
-                            .font(.caption)
-                        Spacer()
-                        Text("\(lighting.brightness)%")
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Brilho LED")
+                                .font(.caption)
+                            Spacer()
+                            Text("\(lighting.brightness)%")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(
+                            value: Binding(
+                                get: { Double(lighting.brightness) },
+                                set: { lighting.setBrightness(Int($0.rounded())) }
+                            ),
+                            in: 0...100,
+                            step: 1
+                        )
+                        .tint(lighting.effectiveColor.swiftUIColor)
                     }
-                    Slider(
-                        value: Binding(
-                            get: { Double(lighting.brightness) },
-                            set: { lighting.setBrightness(Int($0.rounded())) }
-                        ),
-                        in: 0...100,
-                        step: 1
-                    )
-                    .tint(lighting.effectiveColor.swiftUIColor)
                 }
             }
 

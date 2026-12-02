@@ -49,7 +49,7 @@ enum RealtekV7Protocol {
         case unknown(opcode: UInt8, value: UInt8)
     }
 
-    static func parse(report: [UInt8]) -> ParsedMessage? {
+    static func parse(report: [UInt8], model: QuadCastModel = .quadCast2) -> ParsedMessage? {
         guard report.count >= 3, report[0] == reportID else { return nil }
         let op = report[1]
         let val = report[2]
@@ -65,7 +65,7 @@ enum RealtekV7Protocol {
             return .deviceInfo(vid: vid, pid: pid, bcd: bcd, ascii: ascii)
 
         case Opcode.getPolarPattern.rawValue, Opcode.setPolarPattern.rawValue:
-            if let pattern = PolarPattern(rawValue: val) {
+            if let pattern = PolarPattern.from(hardwareCode: val, model: model) {
                 return .polarPattern(pattern)
             }
             return .unknown(opcode: op, value: val)
