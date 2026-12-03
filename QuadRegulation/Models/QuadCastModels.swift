@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SwiftUI
 
 /// Família completa de microfones HyperX QuadCast suportados pelo QuadRegulation.
@@ -418,35 +419,55 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 }
 
-/// Gerencia a aparência global do app e adapta automaticamente o ícone no Dock conforme o tema do macOS.
+/// Gerencia a aparência global do app (fonte única de verdade via @Observable + AppKit NSApp/NSWindow)
+/// e adapta automaticamente o ícone no Dock conforme o tema do macOS.
 @MainActor
+@Observable
 final class AppThemeManager {
     static let shared = AppThemeManager()
+    private static let defaultsKey = "appTheme"
 
-    private var currentTheme: AppTheme = .system
+    var selectedTheme: AppTheme {
+        didSet {
+            UserDefaults.standard.set(selectedTheme.rawValue, forKey: Self.defaultsKey)
+            applyCurrentAppearance()
+        }
+    }
+
     private var observer: NSObjectProtocol?
 
     private init() {
+        let saved = UserDefaults.standard.string(forKey: Self.defaultsKey)
+        self.selectedTheme = saved.flatMap(AppTheme.init(rawValue:)) ?? .system
+
         observer = DistributedNotificationCenter.default().addObserver(
             forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
             object: nil,
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.updateDockIconForCurrentSystemTheme()
+                self?.applyCurrentAppearance()
             }
         }
     }
 
-    func apply(_ theme: AppTheme) {
-        currentTheme = theme
-        switch theme {
+    func applyCurrentAppearance() {
+        let targetAppearance: NSAppearance?
+        switch selectedTheme {
         case .system:
-            NSApp.appearance = nil
+            targetAppearance = nil
         case .light:
-            NSApp.appearance = NSAppearance(named: .aqua)
+            targetAppearance = NSAppearance(named: .aqua)
         case .dark:
-            NSApp.appearance = NSAppearance(named: .darkAqua)
+            targetAppearance = NSAppearance(named: .darkAqua)
+        }
+
+        // No macOS, aplicar via NSApp.appearance + janelas individuais garante que AppKit e SwiftUI
+        // (titlebar, .bar, List, Text, MenuBarExtra) mudem juntos sem ficar presos no modo anterior.
+        NSApp.appearance = targetAppearance
+        for window in NSApp.windows {
+            window.appearance = targetAppearance
+            window.invalidateShadow()
         }
         updateDockIconForCurrentSystemTheme()
     }

@@ -98,6 +98,7 @@ struct DeviceInfoView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
                 .padding(6)
             }

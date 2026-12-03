@@ -5,35 +5,27 @@ struct QuadRegulationApp: App {
     @State private var hidManager = QuadCastHIDManager()
     @State private var audioMonitor = CoreAudioMonitor()
     @State private var lightingController = QuadCastLightingController()
-    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
-
-    private var currentTheme: AppTheme {
-        AppTheme(rawValue: appThemeRaw) ?? .system
-    }
 
     var body: some Scene {
         Window("QuaQuad", id: "main") {
             ContentView(hid: hidManager, audio: audioMonitor, lighting: lightingController)
-                .preferredColorScheme(currentTheme.colorScheme)
                 .onAppear {
-                    AppThemeManager.shared.apply(currentTheme)
-                }
-                .onChange(of: appThemeRaw) { _, _ in
-                    AppThemeManager.shared.apply(currentTheme)
+                    AppThemeManager.shared.applyCurrentAppearance()
                 }
         }
         .defaultSize(width: 620, height: 680)
 
         Settings {
             ThemeSettingsView()
-                .preferredColorScheme(currentTheme.colorScheme)
                 .frame(width: 440)
                 .padding()
+                .onAppear {
+                    AppThemeManager.shared.applyCurrentAppearance()
+                }
         }
 
         MenuBarExtra {
             MenuBarView(hid: hidManager, lighting: lightingController)
-                .preferredColorScheme(currentTheme.colorScheme)
         } label: {
             if !hidManager.isConnected {
                 Image(systemName: "mic.badge.xmark")
@@ -48,28 +40,16 @@ struct QuadRegulationApp: App {
 }
 
 struct ThemeSettingsView: View {
-    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
-
-    private var selectedTheme: Binding<AppTheme> {
-        Binding(
-            get: { AppTheme(rawValue: appThemeRaw) ?? .system },
-            set: { newValue in
-                appThemeRaw = newValue.rawValue
-                AppThemeManager.shared.apply(newValue)
-            }
-        )
-    }
+    @Bindable private var themeManager = AppThemeManager.shared
 
     var body: some View {
         GroupBox("Aparência e Tema") {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     ForEach(AppTheme.allCases) { theme in
-                        let isSelected = selectedTheme.wrappedValue == theme
+                        let isSelected = themeManager.selectedTheme == theme
                         Button {
-                            withAnimation(.easeInOut(duration: 0.18)) {
-                                selectedTheme.wrappedValue = theme
-                            }
+                            themeManager.selectedTheme = theme
                         } label: {
                             VStack(spacing: 6) {
                                 Image(systemName: theme.symbolName)
@@ -79,6 +59,7 @@ struct ThemeSettingsView: View {
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.85)
                             }
+                            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .padding(.horizontal, 6)
@@ -93,6 +74,7 @@ struct ThemeSettingsView: View {
                                         lineWidth: isSelected ? 1.5 : 1
                                     )
                             )
+                            .contentShape(RoundedRectangle(cornerRadius: 9))
                         }
                         .buttonStyle(.plain)
                     }
