@@ -196,7 +196,7 @@ xcodebuild -project QuaQuad.xcodeproj -scheme QuaQuad -configuration Release bui
 
 ## Sobre o Nome
 
-O projeto nasceu inicialmente com o nome técnico *QuadRegulation*, mas eu queria algo mais leve, simpático e fácil de lembrar. O nome **QuaQuad** foi escolhido com a ajuda da minha namorada — fazendo um trocadilho divertido com **QuadCast** (e com o som de um patinho, "quá-quá" 🦆🎙️), combinando perfeitamente com um app feito para dar voz ao microfone no macOS. ❤️
+O projeto nasceu inicialmente com o nome técnico *QuadRegulation*, mas eu queria algo mais leve, simpático e fácil de lembrar. O nome **QuaQuad** foi escolhido com a ajuda da minha namorada, fazendo um trocadilho divertido com **QuadCast** (e com o som de um patinho, "quá-quá"), combinando perfeitamente com um app feito para dar voz ao microfone no macOS. ❤️
 
 ---
 
