@@ -40,8 +40,17 @@ O **QuaQuad** identifica automaticamente o modelo e a geração do microfone con
 
 1. Baixe o instalador em **[`releases/QuaQuad.dmg`](releases/QuaQuad.dmg)**.
 2. Abra o arquivo `.dmg` e arraste **QuaQuad.app** para a pasta **Applications**.
-3. Como o app usa assinatura local (*ad-hoc*, sem conta Apple Developer paga), na primeira abertura clique com o **botão direito → Abrir** (ou rode no Terminal):
+3. Como o app é gratuito, open-source e usa assinatura local (*ad-hoc*, sem certificado pago da Apple Developer Program), na primeira vez o macOS exibirá o aviso ***"O Item QuaQuad Não Foi Aberto — A Apple não pôde verificar se o item QuaQuad está livre de algum malware..."***.
 
+### Como liberar o QuaQuad na primeira abertura (escolha 1 das opções)
+
+**Opção 1 — Pelos Ajustes do Sistema (sem Terminal):**
+1. No aviso, clique em **OK** *(não clique em "Mover para o Lixo")*.
+2. Abra **Ajustes do Sistema** → **Privacidade e Segurança**.
+3. Role até a seção **Segurança**, onde aparecerá *"QuaQuad foi bloqueado..."*, e clique em **Abrir Mesmo Assim**.
+4. Confirme com sua senha ou Touch ID e abra o **QuaQuad** normalmente (só é necessário fazer isso uma vez).
+
+**Opção 2 — Pelo Terminal (1 comando):**
 ```bash
 xattr -cr /Applications/QuaQuad.app
 ```
