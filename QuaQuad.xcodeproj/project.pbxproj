@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA1000010000000000000001 /* QuadRegulationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000010000000000000001 /* QuadRegulationApp.swift */; };
+		AA1000010000000000000001 /* QuaQuadApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000010000000000000001 /* QuaQuadApp.swift */; };
 		AA1000020000000000000001 /* QuadCastModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000020000000000000001 /* QuadCastModels.swift */; };
 		AA1000030000000000000001 /* RealtekV7Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000030000000000000001 /* RealtekV7Protocol.swift */; };
 		AA1000040000000000000001 /* QuadCastHIDManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000040000000000000001 /* QuadCastHIDManager.swift */; };
@@ -25,7 +25,7 @@
 
 /* Begin PBXFileReference section */
 		BB0000010000000000000001 /* QuaQuad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuaQuad.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		BB1000010000000000000001 /* QuadRegulationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadRegulationApp.swift; sourceTree = "<group>"; };
+		BB1000010000000000000001 /* QuaQuadApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuaQuadApp.swift; sourceTree = "<group>"; };
 		BB1000020000000000000001 /* QuadCastModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastModels.swift; sourceTree = "<group>"; };
 		BB1000030000000000000001 /* RealtekV7Protocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtekV7Protocol.swift; sourceTree = "<group>"; };
 		BB1000040000000000000001 /* QuadCastHIDManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastHIDManager.swift; sourceTree = "<group>"; };
@@ -35,7 +35,7 @@
 		BB1000080000000000000001 /* DeviceInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceInfoView.swift; sourceTree = "<group>"; };
 		BB1000090000000000000001 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		BB1000100000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		BB1000110000000000000001 /* QuadRegulation.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuadRegulation.entitlements; sourceTree = "<group>"; };
+		BB1000110000000000000001 /* QuaQuad.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuaQuad.entitlements; sourceTree = "<group>"; };
 		BB1000120000000000000001 /* UniversalProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UniversalProtocol.swift; sourceTree = "<group>"; };
 		BB1000130000000000000001 /* QuadCastLightingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastLightingController.swift; sourceTree = "<group>"; };
 		BB1000140000000000000001 /* PolarPatternVisualHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolarPatternVisualHub.swift; sourceTree = "<group>"; };
@@ -57,31 +57,31 @@
 		DD0000010000000000000001 = {
 			isa = PBXGroup;
 			children = (
-				DD0000020000000000000001 /* QuadRegulation */,
+				DD0000020000000000000001 /* QuaQuad */,
 				DD0000030000000000000001 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		DD0000020000000000000001 /* QuadRegulation */ = {
+		DD0000020000000000000001 /* QuaQuad */ = {
 			isa = PBXGroup;
 			children = (
-				BB1000010000000000000001 /* QuadRegulationApp.swift */,
+				BB1000010000000000000001 /* QuaQuadApp.swift */,
 				BB1000160000000000000001 /* Assets.xcassets */,
 				BB1000100000000000000001 /* Info.plist */,
-				BB1000110000000000000001 /* QuadRegulation.entitlements */,
+				BB1000110000000000000001 /* QuaQuad.entitlements */,
 				DD0000100000000000000001 /* Models */,
 				DD0000110000000000000001 /* Protocol */,
 				DD0000120000000000000001 /* USB */,
 				DD0000130000000000000001 /* Audio */,
 				DD0000140000000000000001 /* Views */,
 			);
-			path = QuadRegulation;
+			path = QuaQuad;
 			sourceTree = "<group>";
 		};
 		DD0000030000000000000001 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				BB0000010000000000000001 /* QuadRegulation.app */,
+				BB0000010000000000000001 /* QuaQuad.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -136,9 +136,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		EE0000010000000000000001 /* QuadRegulation */ = {
+		EE0000010000000000000001 /* QuaQuad */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = FF0000020000000000000001 /* Build configuration list for PBXNativeTarget "QuadRegulation" */;
+			buildConfigurationList = FF0000020000000000000001 /* Build configuration list for PBXNativeTarget "QuaQuad" */;
 			buildPhases = (
 				EE0000020000000000000001 /* Sources */,
 				CC0000010000000000000001 /* Frameworks */,
@@ -148,9 +148,9 @@
 			);
 			dependencies = (
 			);
-			name = QuadRegulation;
-			productName = QuadRegulation;
-			productReference = BB0000010000000000000001 /* QuadRegulation.app */;
+			name = QuaQuad;
+			productName = QuaQuad;
+			productReference = BB0000010000000000000001 /* QuaQuad.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -168,7 +168,7 @@
 					};
 				};
 			};
-			buildConfigurationList = FF0000010000000000000001 /* Build configuration list for PBXProject "QuadRegulation" */;
+			buildConfigurationList = FF0000010000000000000001 /* Build configuration list for PBXProject "QuaQuad" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = pt_BR;
 			hasScannedForEncodings = 0;
@@ -182,7 +182,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				EE0000010000000000000001 /* QuadRegulation */,
+				EE0000010000000000000001 /* QuaQuad */,
 			);
 		};
 /* End PBXProject section */
@@ -203,7 +203,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AA1000010000000000000001 /* QuadRegulationApp.swift in Sources */,
+				AA1000010000000000000001 /* QuaQuadApp.swift in Sources */,
 				AA1000020000000000000001 /* QuadCastModels.swift in Sources */,
 				AA1000030000000000000001 /* RealtekV7Protocol.swift in Sources */,
 				AA1000040000000000000001 /* QuadCastHIDManager.swift in Sources */,
@@ -264,7 +264,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = QuadRegulation/QuadRegulation.entitlements;
+				CODE_SIGN_ENTITLEMENTS = QuaQuad/QuaQuad.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -272,7 +272,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = QuadRegulation/Info.plist;
+				INFOPLIST_FILE = QuaQuad/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -288,7 +288,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = QuadRegulation/QuadRegulation.entitlements;
+				CODE_SIGN_ENTITLEMENTS = QuaQuad/QuaQuad.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -296,7 +296,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = QuadRegulation/Info.plist;
+				INFOPLIST_FILE = QuaQuad/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -311,7 +311,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		FF0000010000000000000001 /* Build configuration list for PBXProject "QuadRegulation" */ = {
+		FF0000010000000000000001 /* Build configuration list for PBXProject "QuaQuad" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				FF1000010000000000000001 /* Debug */,
@@ -320,7 +320,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FF0000020000000000000001 /* Build configuration list for PBXNativeTarget "QuadRegulation" */ = {
+		FF0000020000000000000001 /* Build configuration list for PBXNativeTarget "QuaQuad" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				FF2000010000000000000001 /* Debug */,

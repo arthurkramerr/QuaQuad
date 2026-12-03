@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct QuadRegulationApp: App {
+struct QuaQuadApp: App {
     @State private var hidManager = QuadCastHIDManager()
     @State private var audioMonitor = CoreAudioMonitor()
     @State private var lightingController = QuadCastLightingController()

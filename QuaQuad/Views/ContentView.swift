@@ -53,6 +53,15 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 580, minHeight: 620)
+        .navigationTitle("")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Text("QuaQuad")
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 6)
+            }
+        }
         .onAppear {
             hid.coreAudio = audio
             lighting.syncWithAudioDevice(isConnected: hid.isConnected, model: hid.deviceInfo.model)

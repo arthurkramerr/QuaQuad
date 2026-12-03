@@ -148,10 +148,10 @@ Os pacotes são atualizados em um loop assíncrono leve (~55 ms) enquanto o cont
 ## Estrutura do Projeto
 
 ```text
-QuadRegulation/
-├── QuadRegulation.xcodeproj/       # Projeto Xcode (gera QuaQuad.app, macOS 14.0+, Swift 5)
-├── QuadRegulation/
-│   ├── QuadRegulationApp.swift     # Entry point (Window QuaQuad + Settings + MenuBarExtra)
+QuaQuad/
+├── QuaQuad.xcodeproj/              # Projeto Xcode (gera QuaQuad.app, macOS 14.0+, Swift 5)
+├── QuaQuad/
+│   ├── QuaQuadApp.swift            # Entry point (Window QuaQuad + Settings + MenuBarExtra)
 │   ├── Assets.xcassets/            # Ícone adaptativo Light/Dark (AppIcon, AppIconLight, AppIconDark)
 │   ├── Models/
 │   │   └── QuadCastModels.swift    # Modelos 1ª/2ª gen, padrões polares, RGBColor e AppTheme
@@ -180,13 +180,13 @@ QuadRegulation/
 
 ## Como Compilar pelo Código-Fonte
 
-1. Abra [`QuadRegulation.xcodeproj`](QuadRegulation.xcodeproj) no **Xcode 15+** (macOS 14.0+).
-2. Selecione o esquema **QuadRegulation** e pressione **⌘R** para compilar e executar o **QuaQuad**.
+1. Abra [`QuaQuad.xcodeproj`](QuaQuad.xcodeproj) no **Xcode 15+** (macOS 14.0+).
+2. Selecione o esquema **QuaQuad** e pressione **⌘R** para compilar e executar o **QuaQuad**.
 
 Ou via linha de comando:
 
 ```bash
-xcodebuild -project QuadRegulation.xcodeproj -scheme QuadRegulation -configuration Release build
+xcodebuild -project QuaQuad.xcodeproj -scheme QuaQuad -configuration Release build
 ```
 
 ---
