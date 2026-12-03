@@ -22,6 +22,7 @@
 		AA1000150000000000000001 /* LightingControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000150000000000000001 /* LightingControlView.swift */; };
 		AA1000160000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB1000160000000000000001 /* Assets.xcassets */; };
 		AA1000170000000000000001 /* AppLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000170000000000000001 /* AppLocalization.swift */; };
+		AA1000180000000000000001 /* quack.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BB10001800000000000001 /* quack.mp3 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 		BB1000150000000000000001 /* LightingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingControlView.swift; sourceTree = "<group>"; };
 		BB1000160000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BB1000170000000000000001 /* AppLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocalization.swift; sourceTree = "<group>"; };
+		BB10001800000000000001 /* quack.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = quack.mp3; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,6 +71,7 @@
 			children = (
 				BB1000010000000000000001 /* QuaQuadApp.swift */,
 				BB1000160000000000000001 /* Assets.xcassets */,
+				BB10001800000000000001 /* quack.mp3 */,
 				BB1000100000000000000001 /* Info.plist */,
 				BB1000110000000000000001 /* QuaQuad.entitlements */,
 				DD0000100000000000000001 /* Models */,
@@ -196,6 +199,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA1000160000000000000001 /* Assets.xcassets in Resources */,
+				AA1000180000000000000001 /* quack.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

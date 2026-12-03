@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct ContentView: View {
@@ -7,6 +8,8 @@ struct ContentView: View {
     @Bindable private var l10n = L10n.shared
 
     @State private var selectedTab: AppTab = .audio
+    @State private var duckBounce: Bool = false
+    @State private var quackSound: NSSound? = nil
 
     enum AppTab: String, CaseIterable, Identifiable {
         case audio
@@ -93,7 +96,7 @@ struct ContentView: View {
         }
     }
 
-    /// Nome "QuaQuad" no canto superior direito com um mini patinho de borracha empoleirado em cima do "d".
+    /// Nome "QuaQuad" no canto superior direito com um mini patinho clicável em cima do "d".
     private var quaQuadBrandTitle: some View {
         HStack(spacing: 0) {
             Text("QuaQua")
@@ -106,12 +109,32 @@ struct ContentView: View {
                         .interpolation(.high)
                         .aspectRatio(contentMode: .fit)
                         .frame(height: 8.5)
-                        .offset(x: 0.5, y: -6.5)
+                        .scaleEffect(duckBounce ? 1.25 : 1.0)
+                        .offset(x: 0.5, y: duckBounce ? -8.5 : -6.5)
+                        .animation(.spring(response: 0.22, dampingFraction: 0.45), value: duckBounce)
                 }
+                .contentShape(Rectangle().inset(by: -6))
+                .onTapGesture {
+                    playQuack()
+                }
+                .help("Quack! 🦆")
         }
         .foregroundStyle(.primary)
         .padding(.horizontal, 6)
         .padding(.top, 3)
+    }
+
+    private func playQuack() {
+        if let url = Bundle.main.url(forResource: "quack", withExtension: "mp3") {
+            let sound = NSSound(contentsOf: url, byReference: true)
+            quackSound = sound
+            sound?.play()
+        }
+        duckBounce = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(160))
+            duckBounce = false
+        }
     }
 
     private var statusHeader: some View {
