@@ -7,6 +7,7 @@ struct PolarPatternVisualHub: View {
     let accentColor: Color
     let model: QuadCastModel
     let onSelect: (PolarPattern) -> Void
+    @Bindable private var l10n = L10n.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -56,11 +57,17 @@ struct PolarPatternVisualHub: View {
                             .frame(width: 7, height: 7)
                         if model.supportsSoftwarePolarPattern {
                             let hw = selectedPattern.hardwareCode(for: model)
-                            Text(isMuted ? "Microfone mutado" : String(format: "Captação ativa • Código HW 0x%02X", hw))
+                            Text(isMuted
+                                 ? l10n.t("Microfone mutado", en: "Microphone muted", es: "Micrófono silenciado")
+                                 : String(format: l10n.t("Captação ativa • Código HW 0x%02X", en: "Active pickup • HW Code 0x%02X", es: "Captación activa • Código HW 0x%02X"), hw))
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(.secondary)
                         } else {
-                            Text("Seletor físico traseiro (\(model.generationLabel)) • Guia visual")
+                            Text(l10n.t(
+                                "Seletor físico traseiro (\(model.generationLabel)) • Guia visual",
+                                en: "Rear physical dial (\(model.generationLabel)) • Visual guide",
+                                es: "Selector físico trasero (\(model.generationLabel)) • Guía visual"
+                            ))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -221,10 +228,14 @@ struct PolarDiagramCanvas: View {
             if showLabels {
                 let labelColor = Color.secondary.opacity(0.85)
                 let font = Font.system(size: 8.5, weight: .semibold, design: .monospaced)
-                context.draw(Text("FRENTE").font(font).foregroundStyle(labelColor), at: CGPoint(x: center.x, y: 11))
-                context.draw(Text("TRÁS").font(font).foregroundStyle(labelColor), at: CGPoint(x: center.x, y: size.height - 11))
-                context.draw(Text("E").font(font).foregroundStyle(labelColor), at: CGPoint(x: 11, y: center.y))
-                context.draw(Text("D").font(font).foregroundStyle(labelColor), at: CGPoint(x: size.width - 11, y: center.y))
+                let front = L10n.shared.t("FRENTE", en: "FRONT", es: "FRENTE")
+                let back = L10n.shared.t("TRÁS", en: "BACK", es: "ATRÁS")
+                let left = L10n.shared.t("E", en: "L", es: "I")
+                let right = L10n.shared.t("D", en: "R", es: "D")
+                context.draw(Text(front).font(font).foregroundStyle(labelColor), at: CGPoint(x: center.x, y: 11))
+                context.draw(Text(back).font(font).foregroundStyle(labelColor), at: CGPoint(x: center.x, y: size.height - 11))
+                context.draw(Text(left).font(font).foregroundStyle(labelColor), at: CGPoint(x: 11, y: center.y))
+                context.draw(Text(right).font(font).foregroundStyle(labelColor), at: CGPoint(x: size.width - 11, y: center.y))
             }
         }
     }

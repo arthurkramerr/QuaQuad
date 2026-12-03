@@ -9,19 +9,21 @@ enum QuadCastModel: String, Equatable, CaseIterable {
     case quadCast2
     case quadCast2S
 
+    @MainActor
     var displayName: String {
         switch self {
-        case .quadCast1: return "HyperX QuadCast (1ª Geração)"
-        case .quadCastS: return "HyperX QuadCast S (1ª Geração)"
-        case .quadCast2: return "HyperX QuadCast 2 (2ª Geração)"
-        case .quadCast2S: return "HyperX QuadCast 2 S (2ª Geração)"
+        case .quadCast1: return L10n.shared.t("HyperX QuadCast (1ª Geração)", en: "HyperX QuadCast (1st Gen)", es: "HyperX QuadCast (1.ª Gen)")
+        case .quadCastS: return L10n.shared.t("HyperX QuadCast S (1ª Geração)", en: "HyperX QuadCast S (1st Gen)", es: "HyperX QuadCast S (1.ª Gen)")
+        case .quadCast2: return L10n.shared.t("HyperX QuadCast 2 (2ª Geração)", en: "HyperX QuadCast 2 (2nd Gen)", es: "HyperX QuadCast 2 (2.ª Gen)")
+        case .quadCast2S: return L10n.shared.t("HyperX QuadCast 2 S (2ª Geração)", en: "HyperX QuadCast 2 S (2nd Gen)", es: "HyperX QuadCast 2 S (2.ª Gen)")
         }
     }
 
+    @MainActor
     var generationLabel: String {
         switch self {
-        case .quadCast1, .quadCastS: return "1ª Geração"
-        case .quadCast2, .quadCast2S: return "2ª Geração"
+        case .quadCast1, .quadCastS: return L10n.shared.t("1ª Geração", en: "1st Gen", es: "1.ª Gen")
+        case .quadCast2, .quadCast2S: return L10n.shared.t("2ª Geração", en: "2nd Gen", es: "2.ª Gen")
         }
     }
 
@@ -164,30 +166,53 @@ enum PolarPattern: UInt8, CaseIterable, Identifiable, Equatable {
         }
     }
 
+    @MainActor
     var displayName: String {
         switch self {
-        case .cardioid: return "Cardioide"
-        case .omnidirectional: return "Omnidirecional"
-        case .stereo: return "Estéreo"
-        case .bidirectional: return "Bidirecional"
+        case .cardioid: return L10n.shared.t("Cardioide", en: "Cardioid", es: "Cardioide")
+        case .omnidirectional: return L10n.shared.t("Omnidirecional", en: "Omnidirectional", es: "Omnidireccional")
+        case .stereo: return L10n.shared.t("Estéreo", en: "Stereo", es: "Estéreo")
+        case .bidirectional: return L10n.shared.t("Bidirecional", en: "Bidirectional", es: "Bidireccional")
         }
     }
 
+    @MainActor
     var shortRole: String {
         switch self {
-        case .cardioid: return "Voz solo & Streaming"
-        case .omnidirectional: return "360° & Reuniões"
-        case .stereo: return "Instrumentos & ASMR"
-        case .bidirectional: return "Entrevistas (Frente/Trás)"
+        case .cardioid: return L10n.shared.t("Voz solo & Streaming", en: "Solo voice & Streaming", es: "Voz solo y Streaming")
+        case .omnidirectional: return L10n.shared.t("360° & Reuniões", en: "360° & Meetings", es: "360° y Reuniones")
+        case .stereo: return L10n.shared.t("Instrumentos & ASMR", en: "Instruments & ASMR", es: "Instrumentos y ASMR")
+        case .bidirectional: return L10n.shared.t("Entrevistas (Frente/Trás)", en: "Interviews (Front/Back)", es: "Entrevistas (Frente/Atrás)")
         }
     }
 
+    @MainActor
     var description: String {
         switch self {
-        case .cardioid: return "Capta som da frente e rejeita ruídos traseiros — ideal para voz solo, streaming e podcasts."
-        case .omnidirectional: return "Capta 360° uniformemente ao redor — ideal para mesas-redondas, grupos e som ambiente."
-        case .stereo: return "Capta canais esquerdo e direito separados — ideal para instrumentos acústicos e ASMR."
-        case .bidirectional: return "Capta frente e trás rejeitando as laterais — ideal para entrevistas frente a frente."
+        case .cardioid:
+            return L10n.shared.t(
+                "Capta som da frente e rejeita ruídos traseiros — ideal para voz solo, streaming e podcasts.",
+                en: "Captures sound from the front and rejects rear noise — ideal for solo voice, streaming, and podcasts.",
+                es: "Capta sonido desde el frente y rechaza el ruido trasero — ideal para voz solo, streaming y podcasts."
+            )
+        case .omnidirectional:
+            return L10n.shared.t(
+                "Capta 360° uniformemente ao redor — ideal para mesas-redondas, grupos e som ambiente.",
+                en: "Captures sound evenly 360° all around — ideal for roundtables, groups, and ambient sound.",
+                es: "Capta 360° de forma uniforme alrededor — ideal para mesas redondas, grupos y sonido ambiente."
+            )
+        case .stereo:
+            return L10n.shared.t(
+                "Capta canais esquerdo e direito separados — ideal para instrumentos acústicos e ASMR.",
+                en: "Captures separate left and right channels — ideal for acoustic instruments and ASMR.",
+                es: "Capta canales izquierdo y derecho por separado — ideal para instrumentos acústicos y ASMR."
+            )
+        case .bidirectional:
+            return L10n.shared.t(
+                "Capta frente e trás rejeitando as laterais — ideal para entrevistas frente a frente.",
+                en: "Captures front and back while rejecting the sides — ideal for face-to-face interviews.",
+                es: "Capta frente y atrás rechazando los lados — ideal para entrevistas cara a cara."
+            )
         }
     }
 
@@ -214,22 +239,39 @@ enum LightingCapability: Equatable {
         self == .fullRGB
     }
 
+    @MainActor
     var badgeTitle: String {
         switch self {
-        case .hardwareFixedRed: return "LED Vermelho Fixo (Hardware)"
-        case .monochromeRed: return "LED Monocromático (Apenas Vermelho)"
-        case .fullRGB: return "Iluminação RGB Completa"
+        case .hardwareFixedRed:
+            return L10n.shared.t("LED Vermelho Fixo (Hardware)", en: "Fixed Red LED (Hardware)", es: "LED Rojo Fijo (Hardware)")
+        case .monochromeRed:
+            return L10n.shared.t("LED Monocromático (Apenas Vermelho)", en: "Monochrome LED (Red Only)", es: "LED Monocromático (Solo Rojo)")
+        case .fullRGB:
+            return L10n.shared.t("Iluminação RGB Completa", en: "Full RGB Lighting", es: "Iluminación RGB Completa")
         }
     }
 
+    @MainActor
     var detailDescription: String {
         switch self {
         case .hardwareFixedRed:
-            return "HyperX QuadCast (1ª Geração) detectado — o LED vermelho é controlado apenas pelo hardware (acende quando ativo e apaga ao mutar no sensor superior)."
+            return L10n.shared.t(
+                "HyperX QuadCast (1ª Geração) detectado — o LED vermelho é controlado apenas pelo hardware (acende quando ativo e apaga ao mutar no sensor superior).",
+                en: "HyperX QuadCast (1st Gen) detected — the red LED is hardware-controlled only (on when active, off when muted via the top sensor).",
+                es: "HyperX QuadCast (1.ª Gen) detectado — el LED rojo es controlado solo por hardware (se enciende activo y se apaga al silenciar en el sensor superior)."
+            )
         case .monochromeRed:
-            return "HyperX QuadCast 2 detectado — hardware equipado exclusivamente com LED vermelho. Controle a intensidade (brilho), modo e ativação do LED."
+            return L10n.shared.t(
+                "HyperX QuadCast 2 detectado — hardware equipado exclusivamente com LED vermelho. Controle a intensidade (brilho), modo e ativação do LED.",
+                en: "HyperX QuadCast 2 detected — hardware equipped with red LED only. Control brightness intensity, lighting mode, and LED power.",
+                es: "HyperX QuadCast 2 detectado — hardware equipado exclusivamente con LED rojo. Controla la intensidad (brillo), modo y encendido del LED."
+            )
         case .fullRGB:
-            return "Modelo com LEDs RGB completos detectado (QuadCast S / QuadCast 2 S). Personalize cores, intensidade e efeitos em tempo real."
+            return L10n.shared.t(
+                "Modelo com LEDs RGB completos detectado (QuadCast S / QuadCast 2 S). Personalize cores, intensidade e efeitos em tempo real.",
+                en: "Full RGB model detected (QuadCast S / QuadCast 2 S). Customize colors, brightness, and effects in real time.",
+                es: "Modelo con LEDs RGB completos detectado (QuadCast S / QuadCast 2 S). Personaliza colores, intensidad y efectos en tiempo real."
+            )
         }
     }
 }
@@ -243,13 +285,14 @@ enum LightingMode: UInt8, CaseIterable, Identifiable, Equatable {
 
     var id: UInt8 { rawValue }
 
+    @MainActor
     var displayName: String {
         switch self {
-        case .solid: return "Sólido"
-        case .breathing: return "Respiração"
-        case .wave: return "Onda"
-        case .colorCycle: return "Ciclo RGB"
-        case .off: return "Desligado"
+        case .solid: return L10n.shared.t("Sólido", en: "Solid", es: "Sólido")
+        case .breathing: return L10n.shared.t("Respiração", en: "Breathing", es: "Respiración")
+        case .wave: return L10n.shared.t("Onda", en: "Wave", es: "Onda")
+        case .colorCycle: return L10n.shared.t("Ciclo RGB", en: "RGB Cycle", es: "Ciclo RGB")
+        case .off: return L10n.shared.t("Desligado", en: "Off", es: "Apagado")
         }
     }
 
@@ -394,11 +437,12 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    @MainActor
     var displayName: String {
         switch self {
-        case .system: return "Padrão do Sistema"
-        case .light: return "Claro"
-        case .dark: return "Escuro"
+        case .system: return L10n.shared.t("Padrão do Sistema", en: "System Default", es: "Sistema")
+        case .light: return L10n.shared.t("Claro", en: "Light", es: "Claro")
+        case .dark: return L10n.shared.t("Escuro", en: "Dark", es: "Oscuro")
         }
     }
 

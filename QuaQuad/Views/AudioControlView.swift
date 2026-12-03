@@ -4,6 +4,7 @@ struct AudioControlView: View {
     @Bindable var hid: QuadCastHIDManager
     @Bindable var audio: CoreAudioMonitor
     @Bindable var lighting: QuadCastLightingController
+    @Bindable private var l10n = L10n.shared
 
     var body: some View {
         ScrollView {
@@ -25,13 +26,15 @@ struct AudioControlView: View {
     }
 
     private var muteAndGainSection: some View {
-        GroupBox("Microfone") {
+        GroupBox(l10n.t("Microfone", en: "Microphone", es: "Micrófono")) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Estado do Microfone")
+                        Text(l10n.t("Estado do Microfone", en: "Microphone State", es: "Estado del Micrófono"))
                             .font(.subheadline.weight(.medium))
-                        Text(hid.isMuted ? "Microfone mutado no hardware" : "Captando áudio normalmente")
+                        Text(hid.isMuted
+                             ? l10n.t("Microfone mutado no hardware", en: "Microphone muted in hardware", es: "Micrófono silenciado en hardware")
+                             : l10n.t("Captando áudio normalmente", en: "Capturing audio normally", es: "Captando audio normalmente"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -40,7 +43,9 @@ struct AudioControlView: View {
                         hid.toggleMute()
                     } label: {
                         Label(
-                            hid.isMuted ? "Desmutar" : "Mutar",
+                            hid.isMuted
+                                ? l10n.t("Desmutar", en: "Unmute", es: "Activar")
+                                : l10n.t("Mutar", en: "Mute", es: "Silenciar"),
                             systemImage: hid.isMuted ? "mic.slash.fill" : "mic.fill"
                         )
                         .frame(minWidth: 110)
@@ -53,7 +58,7 @@ struct AudioControlView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Ganho (Gain)")
+                        Text(l10n.t("Ganho (Gain)", en: "Mic Gain", es: "Ganancia (Gain)"))
                             .font(.subheadline.weight(.medium))
                         Spacer()
                         Text("\(hid.micGain)%")
@@ -87,7 +92,7 @@ struct AudioControlView: View {
     }
 
     private var polarPatternSection: some View {
-        GroupBox("Hub Visual de Padrão Polar") {
+        GroupBox(l10n.t("Hub Visual de Padrão Polar", en: "Polar Pattern Visual Hub", es: "Hub Visual de Patrón Polar")) {
             PolarPatternVisualHub(
                 selectedPattern: hid.polarPattern,
                 isMuted: hid.isMuted,
@@ -97,7 +102,6 @@ struct AudioControlView: View {
                 if hid.deviceInfo.model.supportsSoftwarePolarPattern {
                     hid.setPolarPattern(pattern)
                 } else {
-                    // Na 1ª geração, permite inspecionar visualmente cada curva de captação
                     hid.polarPattern = pattern
                 }
             }
@@ -106,15 +110,19 @@ struct AudioControlView: View {
     }
 
     private var filterSection: some View {
-        GroupBox("Processamento DSP") {
+        GroupBox(l10n.t("Processamento DSP", en: "DSP Processing", es: "Procesamiento DSP")) {
             Toggle(isOn: Binding(
                 get: { hid.highPassFilterEnabled },
                 set: { hid.setHighPassFilter($0) }
             )) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Filtro Passa-Alta (High-Pass Filter)")
+                    Text(l10n.t("Filtro Passa-Alta (High-Pass Filter)", en: "High-Pass Filter (HPF)", es: "Filtro Paso Alto (High-Pass Filter)"))
                         .font(.subheadline.weight(.medium))
-                    Text("Reduz ruídos graves de baixa frequência (ventoinhas, mesa, ar-condicionado).")
+                    Text(l10n.t(
+                        "Reduz ruídos graves de baixa frequência (ventoinhas, mesa, ar-condicionado).",
+                        en: "Reduces low-frequency rumble (fans, desk vibrations, air conditioning).",
+                        es: "Reduce ruidos graves de baja frecuencia (ventiladores, mesa, aire acondicionado)."
+                    ))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -125,12 +133,12 @@ struct AudioControlView: View {
     }
 
     private var monitoringSection: some View {
-        GroupBox("Monitoramento e Fone de Ouvido") {
+        GroupBox(l10n.t("Monitoramento e Fone de Ouvido", en: "Monitoring & Headphones", es: "Monitoreo y Auriculares")) {
             VStack(alignment: .leading, spacing: 12) {
                 if hid.supportsHeadphoneVolume {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("Volume do Fone")
+                            Text(l10n.t("Volume do Fone", en: "Headphone Volume", es: "Volumen de Auriculares"))
                             Spacer()
                             Text("\(hid.headphoneVolume)%")
                                 .monospacedDigit()
@@ -148,7 +156,7 @@ struct AudioControlView: View {
                 }
 
                 if hid.supportsMonitoring {
-                    Toggle("Monitoramento de Microfone", isOn: Binding(
+                    Toggle(l10n.t("Monitoramento de Microfone", en: "Mic Monitoring", es: "Monitoreo de Micrófono"), isOn: Binding(
                         get: { hid.monitoringEnabled },
                         set: { hid.setMonitoringEnabled($0) }
                     ))
@@ -156,7 +164,7 @@ struct AudioControlView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("Balanço (Mic ↔ PC)")
+                            Text(l10n.t("Balanço (Mic ↔ PC)", en: "Balance (Mic ↔ PC)", es: "Balance (Mic ↔ PC)"))
                             Spacer()
                             Text("\(hid.monitoringBalance)%")
                                 .monospacedDigit()
@@ -178,13 +186,15 @@ struct AudioControlView: View {
     }
 
     private var vuMeterSection: some View {
-        GroupBox("Medidor de Entrada (VU Meter)") {
+        GroupBox(l10n.t("Medidor de Entrada (VU Meter)", en: "Input Level Meter (VU Meter)", es: "Medidor de Entrada (VU Meter)")) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(audio.audioDeviceName ?? "Entrada CoreAudio")
+                    Text(audio.audioDeviceName ?? l10n.t("Entrada CoreAudio", en: "CoreAudio Input", es: "Entrada CoreAudio"))
                         .font(.subheadline.weight(.medium))
                     Spacer()
-                    Button(audio.isMeterRunning ? "Parar Medidor" : "Testar Microfone") {
+                    Button(audio.isMeterRunning
+                           ? l10n.t("Parar Medidor", en: "Stop Meter", es: "Detener Medidor")
+                           : l10n.t("Testar Microfone", en: "Test Microphone", es: "Probar Micrófono")) {
                         audio.toggleLevelMeter()
                     }
                     .controlSize(.small)

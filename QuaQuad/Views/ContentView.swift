@@ -4,13 +4,14 @@ struct ContentView: View {
     @Bindable var hid: QuadCastHIDManager
     @Bindable var audio: CoreAudioMonitor
     @Bindable var lighting: QuadCastLightingController
+    @Bindable private var l10n = L10n.shared
 
     @State private var selectedTab: AppTab = .audio
 
     enum AppTab: String, CaseIterable, Identifiable {
-        case audio = "Áudio"
-        case lighting = "Iluminação"
-        case device = "Configurações"
+        case audio
+        case lighting
+        case device
 
         var id: String { rawValue }
         var icon: String {
@@ -18,6 +19,15 @@ struct ContentView: View {
             case .audio: return "mic.fill"
             case .lighting: return "sun.max.fill"
             case .device: return "gearshape.fill"
+            }
+        }
+
+        @MainActor
+        var title: String {
+            switch self {
+            case .audio: return L10n.shared.t("Áudio", en: "Audio", es: "Audio")
+            case .lighting: return L10n.shared.t("Iluminação", en: "Lighting", es: "Iluminación")
+            case .device: return L10n.shared.t("Configurações", en: "Settings", es: "Ajustes")
             }
         }
     }
@@ -33,19 +43,19 @@ struct ContentView: View {
                 TabView(selection: $selectedTab) {
                     AudioControlView(hid: hid, audio: audio, lighting: lighting)
                         .tabItem {
-                            Label(AppTab.audio.rawValue, systemImage: AppTab.audio.icon)
+                            Label(AppTab.audio.title, systemImage: AppTab.audio.icon)
                         }
                         .tag(AppTab.audio)
 
                     LightingControlView(lighting: lighting, isMuted: hid.isMuted)
                         .tabItem {
-                            Label(AppTab.lighting.rawValue, systemImage: AppTab.lighting.icon)
+                            Label(AppTab.lighting.title, systemImage: AppTab.lighting.icon)
                         }
                         .tag(AppTab.lighting)
 
                     DeviceInfoView(hid: hid, audio: audio, lighting: lighting)
                         .tabItem {
-                            Label(AppTab.device.rawValue, systemImage: AppTab.device.icon)
+                            Label(AppTab.device.title, systemImage: AppTab.device.icon)
                         }
                         .tag(AppTab.device)
                 }
@@ -57,18 +67,12 @@ struct ContentView: View {
         .toolbar {
             if #available(macOS 26.0, *) {
                 ToolbarItem(placement: .primaryAction) {
-                    Text("QuaQuad")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
+                    quaQuadBrandTitle
                 }
                 .sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .primaryAction) {
-                    Text("QuaQuad")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
+                    quaQuadBrandTitle
                 }
             }
         }
@@ -89,6 +93,27 @@ struct ContentView: View {
         }
     }
 
+    /// Nome "QuaQuad" no canto superior direito com um mini patinho de borracha empoleirado em cima do "d".
+    private var quaQuadBrandTitle: some View {
+        HStack(spacing: 0) {
+            Text("QuaQua")
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+            Text("d")
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .overlay(alignment: .top) {
+                    Image("MiniDuck")
+                        .resizable()
+                        .interpolation(.high)
+                        .aspectRatio(contentMode: .fit)
+                        .frame(height: 8.5)
+                        .offset(x: 0.5, y: -6.5)
+                }
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 6)
+        .padding(.top, 3)
+    }
+
     private var statusHeader: some View {
         HStack(spacing: 12) {
             Circle()
@@ -97,7 +122,9 @@ struct ContentView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(hid.isConnected ? hid.deviceInfo.productName : "HyperX QuadCast desconectado")
+                    Text(hid.isConnected
+                         ? hid.deviceInfo.productName
+                         : l10n.t("HyperX QuadCast desconectado", en: "HyperX QuadCast disconnected", es: "HyperX QuadCast desconectado"))
                         .font(.headline)
                     if hid.isConnected {
                         Text(hid.deviceInfo.model.generationLabel)
@@ -110,7 +137,11 @@ struct ContentView: View {
                 }
                 Text(hid.isConnected
                      ? "\(hid.deviceInfo.vidPidFormatted) • S/N \(hid.deviceInfo.serialNumber)"
-                     : "Conecte qualquer HyperX QuadCast (1, S, 2 ou 2 S) via USB")
+                     : l10n.t(
+                        "Conecte qualquer HyperX QuadCast (1, S, 2 ou 2 S) via USB",
+                        en: "Connect any HyperX QuadCast (1, S, 2, or 2 S) via USB",
+                        es: "Conecta cualquier HyperX QuadCast (1, S, 2 o 2 S) por USB"
+                     ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -128,7 +159,7 @@ struct ContentView: View {
                         audio.refreshCoreAudioInfo()
                     }
                 } label: {
-                    Label("Sincronizar", systemImage: "arrow.clockwise")
+                    Label(l10n.t("Sincronizar", en: "Sync", es: "Sincronizar"), systemImage: "arrow.clockwise")
                 }
                 .controlSize(.small)
             }
@@ -145,10 +176,14 @@ struct ContentView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(.secondary)
 
-            Text("Nenhum HyperX QuadCast detectado")
+            Text(l10n.t("Nenhum HyperX QuadCast detectado", en: "No HyperX QuadCast detected", es: "No se detectó ningún HyperX QuadCast"))
                 .font(.title2.weight(.semibold))
 
-            Text("Conecte seu HyperX QuadCast, QuadCast S, QuadCast 2 ou QuadCast 2 S à porta USB do Mac. A detecção é automática.")
+            Text(l10n.t(
+                "Conecte seu HyperX QuadCast, QuadCast S, QuadCast 2 ou QuadCast 2 S à porta USB do Mac. A detecção é automática.",
+                en: "Connect your HyperX QuadCast, QuadCast S, QuadCast 2, or QuadCast 2 S to your Mac's USB port. Detection is automatic.",
+                es: "Conecta tu HyperX QuadCast, QuadCast S, QuadCast 2 o QuadCast 2 S al puerto USB de tu Mac. La detección es automática."
+            ))
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

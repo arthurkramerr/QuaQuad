@@ -21,6 +21,7 @@
 		AA1000140000000000000001 /* PolarPatternVisualHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000140000000000000001 /* PolarPatternVisualHub.swift */; };
 		AA1000150000000000000001 /* LightingControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000150000000000000001 /* LightingControlView.swift */; };
 		AA1000160000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB1000160000000000000001 /* Assets.xcassets */; };
+		AA1000170000000000000001 /* AppLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000170000000000000001 /* AppLocalization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 		BB1000140000000000000001 /* PolarPatternVisualHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolarPatternVisualHub.swift; sourceTree = "<group>"; };
 		BB1000150000000000000001 /* LightingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingControlView.swift; sourceTree = "<group>"; };
 		BB1000160000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BB1000170000000000000001 /* AppLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocalization.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,6 +92,7 @@
 			isa = PBXGroup;
 			children = (
 				BB1000020000000000000001 /* QuadCastModels.swift */,
+				BB1000170000000000000001 /* AppLocalization.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -216,6 +219,7 @@
 				AA1000130000000000000001 /* QuadCastLightingController.swift in Sources */,
 				AA1000140000000000000001 /* PolarPatternVisualHub.swift in Sources */,
 				AA1000150000000000000001 /* LightingControlView.swift in Sources */,
+				AA1000170000000000000001 /* AppLocalization.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

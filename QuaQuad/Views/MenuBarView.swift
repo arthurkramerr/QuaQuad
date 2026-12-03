@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuBarView: View {
     @Bindable var hid: QuadCastHIDManager
     @Bindable var lighting: QuadCastLightingController
+    @Bindable private var l10n = L10n.shared
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -11,7 +12,9 @@ struct MenuBarView: View {
                 Circle()
                     .fill(hid.isConnected ? Color.green : Color.red)
                     .frame(width: 8, height: 8)
-                Text(hid.isConnected ? hid.deviceInfo.productName : "QuadCast desconectado")
+                Text(hid.isConnected
+                     ? hid.deviceInfo.productName
+                     : l10n.t("QuadCast desconectado", en: "QuadCast disconnected", es: "QuadCast desconectado"))
                     .font(.headline)
             }
 
@@ -23,7 +26,9 @@ struct MenuBarView: View {
                 } label: {
                     HStack {
                         Image(systemName: hid.isMuted ? "mic.slash.fill" : "mic.fill")
-                        Text(hid.isMuted ? "Desmutar Microfone" : "Mutar Microfone")
+                        Text(hid.isMuted
+                             ? l10n.t("Desmutar Microfone", en: "Unmute Microphone", es: "Activar Micrófono")
+                             : l10n.t("Mutar Microfone", en: "Mute Microphone", es: "Silenciar Micrófono"))
                         Spacer()
                     }
                 }
@@ -32,7 +37,7 @@ struct MenuBarView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("Ganho")
+                        Text(l10n.t("Ganho", en: "Gain", es: "Ganancia"))
                             .font(.caption)
                         Spacer()
                         Text("\(hid.micGain)%")
@@ -50,7 +55,7 @@ struct MenuBarView: View {
                 }
 
                 if hid.deviceInfo.model.supportsSoftwarePolarPattern {
-                    Picker("Padrão", selection: Binding(
+                    Picker(l10n.t("Padrão", en: "Pattern", es: "Patrón"), selection: Binding(
                         get: { hid.polarPattern },
                         set: { hid.setPolarPattern($0) }
                     )) {
@@ -62,7 +67,7 @@ struct MenuBarView: View {
                 }
 
                 if hid.deviceInfo.model.supportsHighPassFilter {
-                    Toggle("Filtro Passa-Alta (HPF)", isOn: Binding(
+                    Toggle(l10n.t("Filtro Passa-Alta (HPF)", en: "High-Pass Filter (HPF)", es: "Filtro Paso Alto (HPF)"), isOn: Binding(
                         get: { hid.highPassFilterEnabled },
                         set: { hid.setHighPassFilter($0) }
                     ))
@@ -71,14 +76,14 @@ struct MenuBarView: View {
                 if lighting.capability.supportsUSBControl {
                     Divider()
 
-                    Toggle("Iluminação LED", isOn: Binding(
+                    Toggle(l10n.t("Iluminação LED", en: "LED Lighting", es: "Iluminación LED"), isOn: Binding(
                         get: { lighting.isLightEnabled },
                         set: { lighting.setLightEnabled($0) }
                     ))
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("Brilho LED")
+                            Text(l10n.t("Brilho LED", en: "LED Brightness", es: "Brillo LED"))
                                 .font(.caption)
                             Spacer()
                             Text("\(lighting.brightness)%")
@@ -101,12 +106,12 @@ struct MenuBarView: View {
             Divider()
 
             HStack {
-                Button("Abrir QuaQuad") {
+                Button(l10n.t("Abrir QuaQuad", en: "Open QuaQuad", es: "Abrir QuaQuad")) {
                     NSApp.activate(ignoringOtherApps: true)
                     openWindow(id: "main")
                 }
                 Spacer()
-                Button("Sair") {
+                Button(l10n.t("Sair", en: "Quit", es: "Salir")) {
                     NSApp.terminate(nil)
                 }
             }

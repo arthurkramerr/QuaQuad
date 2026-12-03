@@ -5,6 +5,7 @@ import SwiftUI
 struct LightingControlView: View {
     @Bindable var lighting: QuadCastLightingController
     let isMuted: Bool
+    @Bindable private var l10n = L10n.shared
 
     var body: some View {
         ScrollView {
@@ -43,21 +44,21 @@ struct LightingControlView: View {
                     Text(lighting.capability.badgeTitle)
                         .font(.subheadline.weight(.semibold))
                     if !lighting.capability.supportsUSBControl {
-                        Text("Hardware Fixo")
+                        Text(l10n.t("Hardware Fixo", en: "Fixed Hardware", es: "Hardware Fijo"))
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Color.secondary.opacity(0.2), in: Capsule())
                             .foregroundStyle(.secondary)
                     } else if lighting.isControllerConnected {
-                        Text("Conectado")
+                        Text(l10n.t("Conectado", en: "Connected", es: "Conectado"))
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Color.green.opacity(0.18), in: Capsule())
                             .foregroundStyle(.green)
                     } else {
-                        Text("Sem controlador USB")
+                        Text(l10n.t("Sem controlador USB", en: "No USB controller", es: "Sin controlador USB"))
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -93,7 +94,7 @@ struct LightingControlView: View {
     // MARK: - Visual Microphone Hub
 
     private var visualMicrophoneHub: some View {
-        GroupBox("Hub Visual de Iluminação") {
+        GroupBox(l10n.t("Hub Visual de Iluminação", en: "Lighting Visual Hub", es: "Hub Visual de Iluminación")) {
             HStack(spacing: 20) {
                 QuadCastMicrophoneVisual(
                     color: lighting.effectiveColor.swiftUIColor,
@@ -114,34 +115,40 @@ struct LightingControlView: View {
                 )
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Pré-visualização ao Vivo")
+                    Text(l10n.t("Pré-visualização ao Vivo", en: "Live Preview", es: "Vista Previa en Vivo"))
                         .font(.headline)
 
                     statusRow(
-                        label: "Estado do LED",
+                        label: l10n.t("Estado do LED", en: "LED State", es: "Estado del LED"),
                         value: isMuted
-                            ? "Apagado (Mic Mutado)"
-                            : (lighting.isLightEnabled && lighting.mode != .off ? "Ligado" : "Desligado"),
+                            ? l10n.t("Apagado (Mic Mutado)", en: "Off (Mic Muted)", es: "Apagado (Mic Silenciado)")
+                            : (lighting.isLightEnabled && lighting.mode != .off
+                               ? l10n.t("Ligado", en: "On", es: "Encendido")
+                               : l10n.t("Desligado", en: "Off", es: "Apagado")),
                         tint: isMuted ? .orange : (lighting.isLightEnabled && lighting.mode != .off ? .green : .secondary)
                     )
 
                     statusRow(
-                        label: "Intensidade",
+                        label: l10n.t("Intensidade", en: "Intensity", es: "Intensidad"),
                         value: "\(lighting.brightness)%",
                         tint: lighting.effectiveColor.swiftUIColor
                     )
 
                     statusRow(
-                        label: "Modo Ativo",
+                        label: l10n.t("Modo Ativo", en: "Active Mode", es: "Modo Activo"),
                         value: lighting.mode.displayName,
                         tint: .primary
                     )
 
                     statusRow(
-                        label: "Cor",
+                        label: l10n.t("Cor", en: "Color", es: "Color"),
                         value: lighting.capability.supportsCustomColors
                             ? lighting.effectiveColor.hexString
-                            : "Vermelho Fixo (\(RGBColor.hyperXRed.hexString))",
+                            : l10n.t(
+                                "Vermelho Fixo (\(RGBColor.hyperXRed.hexString))",
+                                en: "Fixed Red (\(RGBColor.hyperXRed.hexString))",
+                                es: "Rojo Fijo (\(RGBColor.hyperXRed.hexString))"
+                            ),
                         tint: lighting.effectiveColor.swiftUIColor
                     )
 
@@ -186,16 +193,20 @@ struct LightingControlView: View {
     // MARK: - Power & Intensity
 
     private var intensityAndPowerSection: some View {
-        GroupBox("Intensidade e Controle") {
+        GroupBox(l10n.t("Intensidade e Controle", en: "Intensity & Power", es: "Intensidad y Control")) {
             VStack(alignment: .leading, spacing: 14) {
                 Toggle(isOn: Binding(
                     get: { lighting.isLightEnabled },
                     set: { lighting.setLightEnabled($0) }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Iluminação LED")
+                        Text(l10n.t("Iluminação LED", en: "LED Lighting", es: "Iluminación LED"))
                             .font(.subheadline.weight(.medium))
-                        Text("Liga ou desliga completamente a iluminação da grade do microfone.")
+                        Text(l10n.t(
+                            "Liga ou desliga completamente a iluminação da grade do microfone.",
+                            en: "Turns the microphone grille illumination completely on or off.",
+                            es: "Enciende o apaga completamente la iluminación de la rejilla del micrófono."
+                        ))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -206,7 +217,7 @@ struct LightingControlView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Intensidade (Brilho)")
+                        Text(l10n.t("Intensidade (Brilho)", en: "Brightness Intensity", es: "Intensidad (Brillo)"))
                             .font(.subheadline.weight(.medium))
                         Spacer()
                         Text("\(lighting.brightness)%")
@@ -243,7 +254,7 @@ struct LightingControlView: View {
     // MARK: - Lighting Modes
 
     private var modeSection: some View {
-        GroupBox("Modo de Iluminação") {
+        GroupBox(l10n.t("Modo de Iluminação", en: "Lighting Mode", es: "Modo de Iluminación")) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     ForEach(lighting.availableModes) { mode in
@@ -272,6 +283,7 @@ struct LightingControlView: View {
                                         lineWidth: selected ? 1.5 : 1
                                     )
                             )
+                            .contentShape(RoundedRectangle(cornerRadius: 9))
                         }
                         .buttonStyle(.plain)
                     }
@@ -280,7 +292,7 @@ struct LightingControlView: View {
                 if lighting.mode == .breathing || lighting.mode == .wave || lighting.mode == .colorCycle {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text("Velocidade do Efeito")
+                            Text(l10n.t("Velocidade do Efeito", en: "Effect Speed", es: "Velocidad del Efecto"))
                                 .font(.caption.weight(.medium))
                             Spacer()
                             Text("\(lighting.effectSpeed)%")
@@ -306,7 +318,7 @@ struct LightingControlView: View {
     // MARK: - Color Section (Monochrome Red Lock vs Full RGB Picker)
 
     private var colorSection: some View {
-        GroupBox("Cor do LED") {
+        GroupBox(l10n.t("Cor do LED", en: "LED Color", es: "Color del LED")) {
             VStack(alignment: .leading, spacing: 12) {
                 if !lighting.capability.supportsCustomColors {
                     HStack(spacing: 12) {
@@ -317,13 +329,17 @@ struct LightingControlView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
-                                Text("Vermelho HyperX")
+                                Text(l10n.t("Vermelho HyperX", en: "HyperX Red", es: "Rojo HyperX"))
                                     .font(.subheadline.weight(.semibold))
                                 Image(systemName: "lock.fill")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
-                            Text("Hardware monocromático detectado (QuadCast 2). Outras cores estão bloqueadas pois o microfone possui apenas LEDs vermelhos.")
+                            Text(l10n.t(
+                                "Hardware monocromático detectado (QuadCast 2). Outras cores estão bloqueadas pois o microfone possui apenas LEDs vermelhos.",
+                                en: "Monochrome hardware detected (QuadCast 2). Other colors are locked because this microphone only has red LEDs.",
+                                es: "Hardware monocromático detectado (QuadCast 2). Otros colores están bloqueados porque este micrófono solo tiene LEDs rojos."
+                            ))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -332,7 +348,7 @@ struct LightingControlView: View {
                 } else {
                     HStack {
                         ColorPicker(
-                            "Cor Personalizada",
+                            l10n.t("Cor Personalizada", en: "Custom Color", es: "Color Personalizado"),
                             selection: Binding(
                                 get: { lighting.selectedColor.swiftUIColor },
                                 set: { lighting.setColor(RGBColor(swiftUIColor: $0)) }
@@ -374,12 +390,16 @@ struct LightingControlView: View {
     }
 
     private var hardwareFixedInfoSection: some View {
-        GroupBox("Iluminação por Hardware") {
+        GroupBox(l10n.t("Iluminação por Hardware", en: "Hardware Lighting", es: "Iluminación por Hardware")) {
             HStack(spacing: 12) {
                 Image(systemName: "info.circle.fill")
                     .font(.title3)
                     .foregroundStyle(RGBColor.hyperXRed.swiftUIColor)
-                Text("O HyperX QuadCast (1ª Geração) não possui controlador USB para ajuste de brilho ou cor. O LED vermelho acende automaticamente quando o microfone está ativo e apaga ao mutar no sensor superior.")
+                Text(l10n.t(
+                    "O HyperX QuadCast (1ª Geração) não possui controlador USB para ajuste de brilho ou cor. O LED vermelho acende automaticamente quando o microfone está ativo e apaga ao mutar no sensor superior.",
+                    en: "The HyperX QuadCast (1st Gen) has no USB controller for brightness or color. The red LED turns on automatically when active and off when muted via the top sensor.",
+                    es: "El HyperX QuadCast (1.ª Gen) no tiene controlador USB para brillo o color. El LED rojo se enciende automáticamente cuando está activo y se apaga al silenciar en el sensor superior."
+                ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
