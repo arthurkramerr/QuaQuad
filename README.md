@@ -20,8 +20,6 @@
 
 > [!NOTE]
 > **Aviso de Testes:** Este aplicativo ainda **não foi totalmente testado em todos os modelos** por falta de equipamento (os testes físicos foram feitos em um **HyperX QuadCast 2**). Qualquer sugestão, relato de bug, teste em outros modelos ou correção (via *Issues* ou *Pull Requests*) é muito bem-vinda!
->
-> **Sobre o nome:** O nome **QuaQuad** foi escolhido com a ajuda da minha namorada. ❤️
 
 ---
 
@@ -193,6 +191,12 @@ Ou via linha de comando:
 ```bash
 xcodebuild -project QuaQuad.xcodeproj -scheme QuaQuad -configuration Release build
 ```
+
+---
+
+## Sobre o Nome
+
+O projeto nasceu inicialmente com o nome técnico *QuadRegulation*, mas eu queria algo mais leve, simpático e fácil de lembrar. O nome **QuaQuad** foi escolhido com a ajuda da minha namorada — fazendo um trocadilho divertido com **QuadCast** (e com o som de um patinho, "quá-quá" 🦆🎙️), combinando perfeitamente com um app feito para dar voz ao microfone no macOS. ❤️
 
 ---
 
