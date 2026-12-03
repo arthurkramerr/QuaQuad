@@ -18,6 +18,11 @@
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT">
 </p>
 
+> [!NOTE]
+> **Aviso de Testes:** Este aplicativo ainda **não foi totalmente testado em todos os modelos** por falta de equipamento (os testes físicos foram feitos em um **HyperX QuadCast 2**). Qualquer sugestão, relato de bug, teste em outros modelos ou correção (via *Issues* ou *Pull Requests*) é muito bem-vinda!
+>
+> **Sobre o nome:** O nome **QuaQuad** foi escolhido com a ajuda da minha namorada. ❤️
+
 ---
 
 ## Modelos Suportados (1ª e 2ª Geração)
@@ -100,12 +105,12 @@ O ícone do **QuaQuad** altera automaticamente o fundo entre **Claro** e **Escur
 
 ---
 
-## Como o Projeto Foi Feito (Engenharia Reversa & Arquitetura)
+## Como o Projeto Foi Feito (Vibe Coding com IA, Engenharia Reversa & Arquitetura)
 
-O HyperX NGENUITY oficial é distribuído apenas para Windows. Para criar um aplicativo 100% nativo no macOS sem depender de máquinas virtuais, o projeto foi desenvolvido em duas etapas: **engenharia reversa do software oficial** e **implementação nativa em Swift/SwiftUI**.
+O HyperX NGENUITY oficial é distribuído apenas para Windows. Este projeto foi **100% feito com *vibe coding* usando IA**, desenvolvido em duas etapas: **engenharia reversa do software oficial** e **implementação nativa em Swift/SwiftUI** para macOS sem depender de máquinas virtuais.
 
-### 1. Engenharia Reversa do HyperX NGENUITY
-Utilizando a ferramenta **REA (Reverse Engineer Anything)** sobre o instalador `HyperX_NGENUITY_Installer.exe`:
+### 1. Engenharia Reversa do HyperX NGENUITY com REA & IA
+Utilizando **IA** em conjunto com a ferramenta **REA (Reverse Engineer Anything)** sobre o instalador `HyperX_NGENUITY_Installer.exe`:
 - Extraímos o serviço de comunicação de hardware (`hxn-srv-communication-hub`) e os metadados do aplicativo.
 - Analisamos os protocolos de comunicação USB/HID usados pelo serviço (`RealtekV7Protocol` e `UniversalProtocol`), além de validar cada pacote diretamente contra um **HyperX QuadCast 2** real conectado via USB no macOS.
 
