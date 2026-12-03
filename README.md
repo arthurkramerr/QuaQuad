@@ -66,8 +66,8 @@ Detecta automaticamente se o microfone conectado possui **LED Vermelho Fixo** (*
   <img src="docs/images/lighting-tab.png" alt="Aba Iluminação e Hub Visual do Microfone" width="600">
 </p>
 
-### Aba Configurações (Tema + Dispositivo) & Barra de Menus
-Escolha o **Tema** do app (**Padrão do Sistema**, **Claro** ou **Escuro** — também acessível por `⌘,`), visualize os metadados USB/HID, status do controlador de LED, taxa de amostragem CoreAudio e log em tempo real dos pacotes HID, além de controles rápidos na **Menu Bar** do macOS.
+### Aba Configurações (Tema, Idioma & Dispositivo) & Barra de Menus
+Escolha o **Tema** do app (**Padrão do Sistema**, **Claro** ou **Escuro**), altere o **Idioma** instantaneamente (**Português**, **English** ou **Español**) — também acessíveis por `⌘,` —, visualize os metadados USB/HID, status do controlador de LED, taxa de amostragem CoreAudio e log em tempo real dos pacotes HID, além de controles rápidos na **Menu Bar** do macOS. *(Dica: clique no mini patinho em cima do **d** de `QuaQuad` 🦆)*
 
 <p align="center">
   <img src="docs/images/device-tab.png" alt="Aba Configurações, Tema e Log HID" width="540">
@@ -96,7 +96,7 @@ O ícone do **QuaQuad** altera automaticamente o fundo entre **Claro** e **Escur
   - **HyperX QuadCast S (1ª Geração):** habilita controle **RGB Dual-Zone** completo (cores, brilho `0–100%`, Sólido, Respiração, Onda e Ciclo RGB) via protocolo `0x04 0xF2`.
   - **HyperX QuadCast 2 (`0x03F0:0x07B4` / `0x09AF`):** trava automaticamente a cor em **Vermelho HyperX** (hardware monocromático) e controla brilho (`0–100%`), liga/desliga e efeito **Respiração** diretamente no LED físico.
   - **HyperX QuadCast 2 S (`0x03F0:0x0D84` ou `0x0FB4` / `0x02B5`):** habilita seletor de cor RGB completo, presets de cores e efeitos RGB via `UniversalProtocol`.
-- **Tema Personalizável & Ícone Adaptativo:** alterne entre **Padrão do Sistema**, **Claro** e **Escuro** na aba **Configurações** (ou `⌘,`). O ícone do app adapta seu fundo automaticamente ao tema claro/escuro do macOS.
+- **Tema Personalizável, Multi-Idioma & Ícone Adaptativo:** alterne entre **Padrão do Sistema**, **Claro** e **Escuro** e mude o idioma instantaneamente (**Português**, **English** ou **Español**) na aba **Configurações** (ou `⌘,`). O ícone do app adapta seu fundo automaticamente ao tema claro/escuro do macOS.
 - **Processamento DSP:** ativa/desativa o **Filtro Passa-Alta (High-Pass Filter)** embarcado no DSP Realtek (2ª geração).
 - **Medidor de Entrada (VU Meter):** monitoramento opcional via `AVAudioEngine` / `CoreAudio`.
 - **Menu Bar Extra:** controles rápidos de Mute, Ganho, Padrão Polar, HPF e Brilho do LED direto da barra de menus do macOS.
