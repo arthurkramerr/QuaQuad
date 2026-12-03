@@ -13,6 +13,8 @@ struct DeviceInfoView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            ThemeSettingsView()
+
             GroupBox("Informações do Dispositivo") {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                     GridRow {

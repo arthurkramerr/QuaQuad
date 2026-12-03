@@ -1,16 +1,28 @@
-# QuadRegulation
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/icon-light.png">
+    <img alt="Ícone do QuaQuad" src="docs/images/icon-light.png" width="128">
+  </picture>
+</p>
 
-**Aplicativo nativo para macOS (SwiftUI + IOKit + IOUSBHost + CoreAudio) para configurar qualquer microfone da linha HyperX QuadCast — 1ª Geração (`QuadCast` e `QuadCast S`) e 2ª Geração (`QuadCast 2` e `QuadCast 2 S`) — sem precisar do HyperX NGENUITY do Windows.**
+<h1 align="center">QuaQuad</h1>
 
-![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-black?logo=apple)
-![Swift 5](https://img.shields.io/badge/Swift-5.0-F05138?logo=swift&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+<p align="center">
+  <strong>Aplicativo nativo para macOS (SwiftUI + IOKit + IOUSBHost + CoreAudio) para configurar qualquer microfone da linha HyperX QuadCast — 1ª Geração (<code>QuadCast</code> e <code>QuadCast S</code>) e 2ª Geração (<code>QuadCast 2</code> e <code>QuadCast 2 S</code>) — sem precisar do HyperX NGENUITY do Windows.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14.0%2B-black?logo=apple" alt="macOS 14+">
+  <img src="https://img.shields.io/badge/Swift-5.0-F05138?logo=swift&logoColor=white" alt="Swift 5">
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT">
+</p>
 
 ---
 
 ## Modelos Suportados (1ª e 2ª Geração)
 
-O **QuadRegulation** identifica automaticamente o modelo e a geração do microfone conectado via USB (tanto revisões originais **Kingston `0x0951`** quanto **HP `0x03F0`**) e adapta os controles disponíveis ao hardware real:
+O **QuaQuad** identifica automaticamente o modelo e a geração do microfone conectado via USB (tanto revisões originais **Kingston `0x0951`** quanto **HP `0x03F0`**) e adapta os controles disponíveis ao hardware real:
 
 | Modelo | Geração | VID : PIDs Suportados | Áudio (Ganho / Mute / VU) | Padrão Polar & HPF | Iluminação LED |
 | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -23,12 +35,12 @@ O **QuadRegulation** identifica automaticamente o modelo e a geração do microf
 
 ## Download e Instalação
 
-1. Baixe o instalador em **[`releases/QuadRegulation.dmg`](releases/QuadRegulation.dmg)**.
-2. Abra o arquivo `.dmg` e arraste **QuadRegulation.app** para a pasta **Applications**.
+1. Baixe o instalador em **[`releases/QuaQuad.dmg`](releases/QuaQuad.dmg)**.
+2. Abra o arquivo `.dmg` e arraste **QuaQuad.app** para a pasta **Applications**.
 3. Como o app usa assinatura local (*ad-hoc*, sem conta Apple Developer paga), na primeira abertura clique com o **botão direito → Abrir** (ou rode no Terminal):
 
 ```bash
-xattr -cr /Applications/QuadRegulation.app
+xattr -cr /Applications/QuaQuad.app
 ```
 
 > **Requisitos:** macOS 14.0 (Sonoma) ou superior • Apple Silicon ou Intel • Qualquer **HyperX QuadCast** (1, S, 2 ou 2 S) conectado via USB.
@@ -45,19 +57,28 @@ Controle de **Mute** sincronizado com o sensor físico, **Ganho (0–100%)**, **
 </p>
 
 ### Aba Iluminação & Hub Visual do Microfone
-Detecta automaticamente se o microfone conectado possui **LED Monocromático Vermelho** (*HyperX QuadCast 2*) ou **RGB Completo** (*HyperX QuadCast 2 S*), exibindo uma pré-visualização ao vivo da grade iluminada, controle de **Intensidade (0–100%)**, **Ligar/Desligar LED** e modos (**Sólido**, **Respiração**, **Desligado** — além de **Onda**, **Ciclo RGB** e seletor de cores em modelos RGB).
+Detecta automaticamente se o microfone conectado possui **LED Vermelho Fixo** (*QuadCast 1*), **LED Monocromático Vermelho** (*QuadCast 2*) ou **RGB Completo** (*QuadCast S / QuadCast 2 S*), exibindo uma pré-visualização ao vivo da grade iluminada, controle de **Intensidade (0–100%)**, **Ligar/Desligar LED** e modos (**Sólido**, **Respiração**, **Desligado**, além de **Onda**, **Ciclo RGB** e seletor de cores em modelos RGB).
 
 <p align="center">
   <img src="docs/images/lighting-tab.png" alt="Aba Iluminação e Hub Visual do Microfone" width="600">
 </p>
 
-### Aba Dispositivo & Barra de Menus
-Exibe metadados USB/HID, status do controlador de LED, taxa de amostragem CoreAudio e log em tempo real dos pacotes HID trocados com o hardware, além de acesso rápido na **Menu Bar** do macOS.
+### Aba Configurações (Tema + Dispositivo) & Barra de Menus
+Escolha o **Tema** do app (**Padrão do Sistema**, **Claro** ou **Escuro** — também acessível por `⌘,`), visualize os metadados USB/HID, status do controlador de LED, taxa de amostragem CoreAudio e log em tempo real dos pacotes HID, além de controles rápidos na **Menu Bar** do macOS.
 
 <p align="center">
-  <img src="docs/images/device-tab.png" alt="Aba Dispositivo e Log HID" width="540">
+  <img src="docs/images/device-tab.png" alt="Aba Configurações, Tema e Log HID" width="540">
   &nbsp;&nbsp;
   <img src="docs/images/menubar.png" alt="Menu da Barra Superior" width="230">
+</p>
+
+### Ícone Adaptativo ao Tema do macOS
+O ícone do **QuaQuad** altera automaticamente o fundo entre **Claro** e **Escuro** conforme o tema escolhido no macOS (tanto no Asset Catalog quanto dinamicamente no Dock):
+
+<p align="center">
+  <img src="docs/images/icon-light.png" alt="Ícone Modo Claro" width="112">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/images/icon-dark.png" alt="Ícone Modo Escuro" width="112">
 </p>
 
 ---
@@ -72,7 +93,8 @@ Exibe metadados USB/HID, status do controlador de LED, taxa de amostragem CoreAu
   - **HyperX QuadCast S (1ª Geração):** habilita controle **RGB Dual-Zone** completo (cores, brilho `0–100%`, Sólido, Respiração, Onda e Ciclo RGB) via protocolo `0x04 0xF2`.
   - **HyperX QuadCast 2 (`0x03F0:0x07B4` / `0x09AF`):** trava automaticamente a cor em **Vermelho HyperX** (hardware monocromático) e controla brilho (`0–100%`), liga/desliga e efeito **Respiração** diretamente no LED físico.
   - **HyperX QuadCast 2 S (`0x03F0:0x0D84` ou `0x0FB4` / `0x02B5`):** habilita seletor de cor RGB completo, presets de cores e efeitos RGB via `UniversalProtocol`.
-- **Processamento DSP:** ativa/desativa o **Filtro Passa-Alta (High-Pass Filter)** embarcado no DSP Realtek.
+- **Tema Personalizável & Ícone Adaptativo:** alterne entre **Padrão do Sistema**, **Claro** e **Escuro** na aba **Configurações** (ou `⌘,`). O ícone do app adapta seu fundo automaticamente ao tema claro/escuro do macOS.
+- **Processamento DSP:** ativa/desativa o **Filtro Passa-Alta (High-Pass Filter)** embarcado no DSP Realtek (2ª geração).
 - **Medidor de Entrada (VU Meter):** monitoramento opcional via `AVAudioEngine` / `CoreAudio`.
 - **Menu Bar Extra:** controles rápidos de Mute, Ganho, Padrão Polar, HPF e Brilho do LED direto da barra de menus do macOS.
 
@@ -87,38 +109,39 @@ Utilizando a ferramenta **REA (Reverse Engineer Anything)** sobre o instalador `
 - Extraímos o serviço de comunicação de hardware (`hxn-srv-communication-hub`) e os metadados do aplicativo.
 - Analisamos os protocolos de comunicação USB/HID usados pelo serviço (`RealtekV7Protocol` e `UniversalProtocol`), além de validar cada pacote diretamente contra um **HyperX QuadCast 2** real conectado via USB no macOS.
 
-### 2. Arquitetura USB do HyperX QuadCast 2
-Ao conectar o HyperX QuadCast 2 ao Mac, o hardware expõe **dois dispositivos USB distintos** sob o Vendor ID da HP/HyperX (`0x03F0`):
+### 2. Arquitetura USB da Linha HyperX QuadCast
+Os microfones da linha QuadCast utilizam combinações específicas de interfaces USB/HID e CoreAudio:
 
 | Dispositivo | VID : PID | Função | Transporte no macOS |
 | :--- | :--- | :--- | :--- |
-| **Audio + DSP Realtek** | `0x03F0:0x07B4` | Áudio USB, Mute, Ganho, Padrão Polar, HPF | `IOHIDManager` — Interface #2 (`UsagePage 0xFFC0`, `Report ID 0x77`, 64 bytes) |
+| **Audio + DSP (QuadCast 2)** | `0x03F0:0x07B4` | Áudio USB, Mute, Ganho, Padrão Polar, HPF | `IOHIDManager` — Interface #2 (`UsagePage 0xFFC0`, `Report ID 0x77`, 64 bytes) |
 | **Controlador LED (QuadCast 2)** | `0x03F0:0x09AF` | Controle do LED vermelho da grade | `IOUSBHostInterface` — Interface #0 (`UsagePage 0xFF90`, Control `SET_REPORT` Feature `wValue=0x0300`, 64 bytes) |
 | **Audio + DSP (QuadCast 2 S)** | `0x03F0:0x0D84` / `0x0FB4` | Áudio USB + Monitoramento | `IOHIDManager` (`RealtekV7`, 64 bytes) |
 | **Controlador RGB (QuadCast 2 S)** | `0x03F0:0x02B5` | Iluminação RGB endereçável | `IOHIDManager` (`UniversalProtocol`, 64 bytes) |
+| **QuadCast S (1ª Geração)** | `0x0951:0x171F` / `0x03F0:0x0F8B, 028C, 048C, 068C` | Áudio CoreAudio + RGB Dual-Zone | `CoreAudio` (Ganho/Mute) + `IOUSBHostInterface` (`0x04/0xF2`, 64 bytes) |
+| **QuadCast 1 (1ª Geração)** | `0x0951:0x16DF` / `0x03F0:0x058B, 0D8B, 0B8C` | Áudio CoreAudio (LED fixo hardware) | `CoreAudio` (Ganho/Mute/VU Meter) |
 
 ### 3. Protocolos Implementados
 
 #### Áudio & DSP — `RealtekV7Protocol` (`Report ID 0x77`, 64 bytes)
-Todos os comandos de áudio utilizam relatórios HID de 64 bytes no formato `[0x77, opcode, valor, 0x00...]`:
+Todos os comandos de áudio da 2ª geração utilizam relatórios HID de 64 bytes no formato `[0x77, opcode, valor, 0x00...]`:
 
 | Recurso | GET | SET | Valores |
 | :--- | :--- | :--- | :--- |
 | **Device Info** | `77 81` | — | VID, PID, `bcdDevice`, fabricante |
-| **Padrão Polar** | `77 85` | `77 05 <val>` | `0x00` Cardioide • `0x01` Omnidirecional • `0x02` Estéreo • `0x03` Bidirecional |
+| **Padrão Polar (QuadCast 2)** | `77 85` | `77 05 <val>` | `0x00` Cardioide • `0x01` Omnidirecional • `0x02` Estéreo • `0x03` Bidirecional |
+| **Padrão Polar (QuadCast 2 S)** | `77 85` | `77 05 <val>` | `0x00` Bidirecional • `0x01` Cardioide • `0x02` Omnidirecional • `0x03` Estéreo |
 | **Mic Mute** | `77 86` | `77 06 <val>` | `0x00` Ativo • `0x01` Mutado |
 | **High-Pass Filter** | `77 87` | `77 07 <val>` | `0x00` Desligado • `0x01` Ligado |
 | **Ganho do Mic** | `77 88` | `77 08 <val>` | `0x00`..`0x64` (`0`..`100%`) |
 
-> O mapeamento de padrões polares acima foi validado fisicamente no **QuadCast 2 (`0x07B4`)**, pois difere da ordem usada na variante **QuadCast 2 S**.
-
-#### Iluminação LED — Controlador `0x09AF` (Protocolo Direto `0x04 0xF2` + `0x81`)
-No QuadCast 2 monocromático (`0x09AF`), a Interface #0 não possui *endpoint* IN de interrupção, permitindo acesso direto e sem conflito via `IOUSBHostInterface` usando transferências de controle HID `SET_REPORT` Feature (`bmRequestType = 0x21`, `bRequest = 0x09`, `wValue = 0x0300`, `wIndex = 0x0000`, `wLength = 64`):
+#### Iluminação LED — Protocolo Direto `0x04 0xF2` + `0x81` (`QuadCast 2` e `QuadCast S`)
+Via `IOUSBHostInterface` (Interface #0) usando transferências de controle HID `SET_REPORT` Feature (`bmRequestType = 0x21`, `bRequest = 0x09`, `wValue = 0x0300`, `wIndex = 0x0000`, `wLength = 64`):
 
 1. **Pacote de Cabeçalho (64B):** `[0x04, 0xF2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00...]`
-2. **Pacote de Frame (64B):** `[0x81, R, 0x00, 0x00, 0x81, R, 0x00, 0x00, 0x00...]` (onde `R` varia de `0x00` a `0xFF`)
+2. **Pacote de Frame (64B):** `[0x81, R_sup, G_sup, B_sup, 0x81, R_inf, G_inf, B_inf, 0x00...]`
 
-Os pacotes são atualizados em um loop assíncrono leve (~55 ms) enquanto o controle de iluminação está ativo, mantendo o brilho escolhido fixo e permitindo o efeito **Respiração** diretamente no hardware.
+Os pacotes são atualizados em um loop assíncrono leve (~55 ms) enquanto o controle de iluminação está ativo, mantendo o brilho/cor escolhidos e permitindo efeitos animados (**Respiração**, **Onda**, **Ciclo RGB**) diretamente no hardware.
 
 ---
 
@@ -126,29 +149,30 @@ Os pacotes são atualizados em um loop assíncrono leve (~55 ms) enquanto o cont
 
 ```text
 QuadRegulation/
-├── QuadRegulation.xcodeproj/       # Projeto Xcode (macOS 14.0+, Swift 5)
+├── QuadRegulation.xcodeproj/       # Projeto Xcode (gera QuaQuad.app, macOS 14.0+, Swift 5)
 ├── QuadRegulation/
-│   ├── QuadRegulationApp.swift     # Entry point (Window + MenuBarExtra)
+│   ├── QuadRegulationApp.swift     # Entry point (Window QuaQuad + Settings + MenuBarExtra)
+│   ├── Assets.xcassets/            # Ícone adaptativo Light/Dark (AppIcon, AppIconLight, AppIconDark)
 │   ├── Models/
-│   │   └── QuadCastModels.swift    # Padrões polares, modos LED, RGBColor e capacidades
+│   │   └── QuadCastModels.swift    # Modelos 1ª/2ª gen, padrões polares, RGBColor e AppTheme
 │   ├── Protocol/
 │   │   ├── RealtekV7Protocol.swift # Montagem/parse dos pacotes 0x77 (áudio/DSP)
-│   │   └── UniversalProtocol.swift # Pacotes 0x04/0xF2 (0x09AF) e UniversalProtocol (0x02B5)
+│   │   └── UniversalProtocol.swift # Pacotes 0x04/0xF2 (QuadCast 2 / S) e UniversalProtocol (2 S)
 │   ├── USB/
-│   │   ├── QuadCastHIDManager.swift         # IOHIDManager hot-plug e I/O do DSP Realtek
-│   │   └── QuadCastLightingController.swift # IOUSBHost (0x09AF) + IOHIDManager (0x02B5)
+│   │   ├── QuadCastHIDManager.swift         # IOHIDManager (2ª gen) + USB/CoreAudio (1ª gen)
+│   │   └── QuadCastLightingController.swift # IOUSBHost (0x04/0xF2) + IOHIDManager (0x02B5)
 │   ├── Audio/
-│   │   └── CoreAudioMonitor.swift  # Metadados CoreAudio e VU Meter via AVAudioEngine
+│   │   └── CoreAudioMonitor.swift  # Metadados CoreAudio, Ganho/Mute UAC e VU Meter
 │   └── Views/
 │       ├── ContentView.swift       # Janela principal, status USB e abas
 │       ├── AudioControlView.swift  # Controles de áudio, ganho, mute, HPF e VU Meter
 │       ├── PolarPatternVisualHub.swift # Hub visual de padrões polares em Canvas
 │       ├── LightingControlView.swift   # Hub visual de iluminação e prévia do microfone
-│       ├── DeviceInfoView.swift    # Informações técnicas e log de pacotes HID
+│       ├── DeviceInfoView.swift    # Tema, informações técnicas e log de pacotes HID
 │       └── MenuBarView.swift       # Popover da barra de menus
-├── docs/images/                    # Capturas de tela reais do aplicativo
+├── docs/images/                    # Capturas de tela reais e ícones Claro/Escuro
 ├── releases/
-│   └── QuadRegulation.dmg          # Instalador pronto para macOS
+│   └── QuaQuad.dmg                 # Instalador pronto para macOS
 └── LICENSE                         # Licença MIT
 ```
 
@@ -157,7 +181,7 @@ QuadRegulation/
 ## Como Compilar pelo Código-Fonte
 
 1. Abra [`QuadRegulation.xcodeproj`](QuadRegulation.xcodeproj) no **Xcode 15+** (macOS 14.0+).
-2. Selecione o esquema **QuadRegulation** e pressione **⌘R** para compilar e executar.
+2. Selecione o esquema **QuadRegulation** e pressione **⌘R** para compilar e executar o **QuaQuad**.
 
 Ou via linha de comando:
 

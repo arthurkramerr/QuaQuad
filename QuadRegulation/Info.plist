@@ -4,8 +4,12 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pt_BR</string>
+	<key>CFBundleDisplayName</key>
+	<string>QuaQuad</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -21,7 +25,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>QuadRegulation usa o microfone apenas quando você ativa o medidor de nível (VU Meter) para testar o HyperX QuadCast 2.</string>
+	<string>QuaQuad usa o microfone apenas quando você ativa o medidor de nível (VU Meter) para testar o HyperX QuadCast.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

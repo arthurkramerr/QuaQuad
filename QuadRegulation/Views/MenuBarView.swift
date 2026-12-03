@@ -101,7 +101,7 @@ struct MenuBarView: View {
             Divider()
 
             HStack {
-                Button("Abrir QuadRegulation") {
+                Button("Abrir QuaQuad") {
                     NSApp.activate(ignoringOtherApps: true)
                     openWindow(id: "main")
                 }

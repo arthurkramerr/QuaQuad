@@ -384,3 +384,79 @@ struct HIDLogEntry: Identifiable {
     let summary: String
     let hexPayload: String
 }
+
+/// Preferência de tema visual do QuaQuad (Claro, Escuro ou Padrão do Sistema).
+enum AppTheme: String, CaseIterable, Identifiable {
+    case system = "system"
+    case light = "light"
+    case dark = "dark"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .system: return "Padrão do Sistema"
+        case .light: return "Claro"
+        case .dark: return "Escuro"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .system: return "laptopcomputer"
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+/// Gerencia a aparência global do app e adapta automaticamente o ícone no Dock conforme o tema do macOS.
+@MainActor
+final class AppThemeManager {
+    static let shared = AppThemeManager()
+
+    private var currentTheme: AppTheme = .system
+    private var observer: NSObjectProtocol?
+
+    private init() {
+        observer = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("AppleInterfaceThemeChangedNotification"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.updateDockIconForCurrentSystemTheme()
+            }
+        }
+    }
+
+    func apply(_ theme: AppTheme) {
+        currentTheme = theme
+        switch theme {
+        case .system:
+            NSApp.appearance = nil
+        case .light:
+            NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark:
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+        updateDockIconForCurrentSystemTheme()
+    }
+
+    /// Atualiza o ícone no Dock para acompanhar o tema escolhido no macOS (Claro/Escuro).
+    func updateDockIconForCurrentSystemTheme() {
+        let isSystemDark = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+        let iconName = isSystemDark ? "AppIconDark" : "AppIconLight"
+        if let img = NSImage(named: iconName) {
+            NSApp.applicationIconImage = img
+        }
+    }
+}

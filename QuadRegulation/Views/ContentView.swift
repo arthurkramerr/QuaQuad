@@ -10,14 +10,14 @@ struct ContentView: View {
     enum AppTab: String, CaseIterable, Identifiable {
         case audio = "Áudio"
         case lighting = "Iluminação"
-        case device = "Dispositivo"
+        case device = "Configurações"
 
         var id: String { rawValue }
         var icon: String {
             switch self {
             case .audio: return "mic.fill"
             case .lighting: return "sun.max.fill"
-            case .device: return "cpu"
+            case .device: return "gearshape.fill"
             }
         }
     }

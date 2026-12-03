@@ -20,10 +20,11 @@
 		AA1000130000000000000001 /* QuadCastLightingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000130000000000000001 /* QuadCastLightingController.swift */; };
 		AA1000140000000000000001 /* PolarPatternVisualHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000140000000000000001 /* PolarPatternVisualHub.swift */; };
 		AA1000150000000000000001 /* LightingControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1000150000000000000001 /* LightingControlView.swift */; };
+		AA1000160000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB1000160000000000000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		BB0000010000000000000001 /* QuadRegulation.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuadRegulation.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000010000000000000001 /* QuaQuad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuaQuad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB1000010000000000000001 /* QuadRegulationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadRegulationApp.swift; sourceTree = "<group>"; };
 		BB1000020000000000000001 /* QuadCastModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastModels.swift; sourceTree = "<group>"; };
 		BB1000030000000000000001 /* RealtekV7Protocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtekV7Protocol.swift; sourceTree = "<group>"; };
@@ -39,6 +40,7 @@
 		BB1000130000000000000001 /* QuadCastLightingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuadCastLightingController.swift; sourceTree = "<group>"; };
 		BB1000140000000000000001 /* PolarPatternVisualHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PolarPatternVisualHub.swift; sourceTree = "<group>"; };
 		BB1000150000000000000001 /* LightingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightingControlView.swift; sourceTree = "<group>"; };
+		BB1000160000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -64,6 +66,7 @@
 			isa = PBXGroup;
 			children = (
 				BB1000010000000000000001 /* QuadRegulationApp.swift */,
+				BB1000160000000000000001 /* Assets.xcassets */,
 				BB1000100000000000000001 /* Info.plist */,
 				BB1000110000000000000001 /* QuadRegulation.entitlements */,
 				DD0000100000000000000001 /* Models */,
@@ -189,6 +192,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA1000160000000000000001 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,6 +263,7 @@
 		FF2000010000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = QuadRegulation/QuadRegulation.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -273,8 +278,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.arthurkramer.QuadRegulation;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.arthurkramer.QuaQuad;
+				PRODUCT_NAME = QuaQuad;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
@@ -282,6 +287,7 @@
 		FF2000020000000000000001 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = QuadRegulation/QuadRegulation.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
@@ -296,8 +302,8 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.arthurkramer.QuadRegulation;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.arthurkramer.QuaQuad;
+				PRODUCT_NAME = QuaQuad;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
