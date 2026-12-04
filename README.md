@@ -38,7 +38,9 @@ O **QuaQuad** identifica automaticamente o modelo e a geração do microfone con
 
 ## Download e Instalação
 
-1. Baixe o instalador em **[`releases/QuaQuad.dmg`](releases/QuaQuad.dmg)**.
+1. Baixe o instalador correspondente ao processador do seu Mac:
+   - **Apple Silicon (M1, M2, M3, M4 — `arm64`):** **[`releases/QuaQuad.dmg`](releases/QuaQuad.dmg)**
+   - **Mac com chip Intel (`x86_64`):** **[`releases/QuaQuad-Intel.dmg`](releases/QuaQuad-Intel.dmg)**
 2. Abra o arquivo `.dmg` e arraste **QuaQuad.app** para a pasta **Applications**.
 3. Como o app é gratuito, open-source e usa assinatura local (*ad-hoc*, sem certificado pago da Apple Developer Program), na primeira vez o macOS exibirá o aviso ***"O Item QuaQuad Não Foi Aberto — A Apple não pôde verificar se o item QuaQuad está livre de algum malware..."***.
 
@@ -184,7 +186,8 @@ QuaQuad/
 │       └── MenuBarView.swift       # Popover da barra de menus
 ├── docs/images/                    # Capturas de tela reais e ícones Claro/Escuro
 ├── releases/
-│   └── QuaQuad.dmg                 # Instalador pronto para macOS
+│   ├── QuaQuad.dmg                 # Instalador para Mac Apple Silicon (arm64)
+│   └── QuaQuad-Intel.dmg           # Instalador para Mac com chip Intel (x86_64)
 └── LICENSE                         # Licença MIT
 ```
 
